@@ -1,0 +1,52 @@
+.account-access {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+}
+.account-access summary,
+.account-access li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-access summary::-webkit-details-marker {
+  display: none;
+}
+.account-access summary svg:last-child {
+  margin-left: auto;
+}
+.account-access[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.account-access ul {
+  list-style: none;
+  padding: 0;
+  margin-block: 0;
+}
+.account-access li {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+}
+.account-access li div {
+  min-width: 0;
+}
+.account-access li > :last-child {
+  flex: none;
+}
+.account-access .remove-account {
+  color: var(--destructive);
+}
+.account-access form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.account-access .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.app .sp-panel.account:has(.account-access[open]) .sp-two > section:first-child {
+  position: static;
+}
