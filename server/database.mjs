@@ -9,13 +9,13 @@ export function outsideWebRoot(file) {
   if (file === ':memory:') return
   const absolute = resolve(file)
   try {
-    if (lstatSync(absolute).isSymbolicLink()) throw Error('资料库不能使用符号链接')
+    if (lstatSync(absolute).isSymbolicLink()) throw Error('The database path cannot be a symbolic link')
   } catch (error) {
     if (error.code !== 'ENOENT') throw error
   }
   const name = join(realpathSync(dirname(absolute)), basename(absolute))
   const web = resolve(existsSync(root) ? realpathSync(root) : root)
-  if (name === web || name.startsWith(web + sep)) throw Error('资料库不能位于静态站点内')
+  if (name === web || name.startsWith(web + sep)) throw Error('Keep the database outside the web root')
 }
 
 export function atomic(db, work, readOnly = false) {
@@ -46,8 +46,8 @@ export function openDatabase(file) {
         db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get() &&
         !db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account'").get()
       )
-        throw Error('此文件属于其他应用')
-      if (version > 1) throw Error('数据库版本高于当前程序')
+        throw Error('This file belongs to another application')
+      if (version > 1) throw Error('The database requires a newer version of Ocera')
       if (!version)
         db.exec(`
         CREATE TABLE IF NOT EXISTS account (id TEXT PRIMARY KEY, secret TEXT UNIQUE NOT NULL, profile TEXT NOT NULL);

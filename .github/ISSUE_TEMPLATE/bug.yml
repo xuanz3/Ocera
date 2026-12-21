@@ -1,27 +1,27 @@
-name: 功能异常
-description: 用示例作品说明可复现的问题
+name: Bug report
+description: Report a problem you can reproduce with a fictional project.
 body:
   - type: markdown
     attributes:
-      value: 请勿提供真实稿件、密钥、数据库或网络抓包。安全问题请按照 SECURITY.md 私下报告。
+      value: Never attach private drafts, keys, databases or network captures. Follow SECURITY.md to report security issues privately.
   - type: input
     id: environment
     attributes:
-      label: 运行环境
-      placeholder: 版本号、系统、浏览器或应用、输入法
+      label: Environment
+      placeholder: Ocera version, operating system, browser or app, input method
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: 复现步骤
-      description: 使用示例项目，标明是否离线或开启了同步。
+      label: Steps to reproduce
+      description: Use the sample project. Mention whether you were offline and whether sync was enabled.
     validations:
       required: true
   - type: textarea
     id: result
     attributes:
-      label: 实际结果与预期
-      description: 如涉及数据异常，请说明本机稿件是否仍可读取。
+      label: Expected and actual behavior
+      description: If this concerns data loss, tell us whether you can still open your local copy.
     validations:
       required: true

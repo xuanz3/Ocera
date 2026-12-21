@@ -13,7 +13,7 @@ import {
   parseProgress,
 } from '../src/stats.ts'
 
-test('周一开始，闰日跨月，连续创作允许今日尚未动笔', () => {
+test('Weekly reports and streaks handle Mondays, leap days and an inactive current day', () => {
   const today = new Date(2024, 2, 1, 12)
   const month = period(today, 'month', -1)
   assert.equal(month.length, 29)
@@ -25,13 +25,13 @@ test('周一开始，闰日跨月，连续创作允许今日尚未动笔', () =>
   assert.equal(progress(-1, 100), 0)
   assert.equal(progress(120, 100), 100)
 })
-test('专注间隔剔除后台、超时和时钟倒退', () => {
+test('Focus excludes background activity, idle gaps and backward clock changes', () => {
   assert.equal(focusInterval(0, 100), 0)
   assert.equal(focusInterval(500, 400), 0)
   assert.equal(focusInterval(500, 60500), 60000)
   assert.equal(focusInterval(500, 60501), 0)
 })
-test('房间限制数据结构，自习不共享字数，意外的文本字段不出站', () => {
+test('Study rooms reject unexpected fields and never share character counts', () => {
   const secret = { title: '私密章名', text: '正文绝不发送' }
   const score = { seat: 1, online: true, net: 45, focus: 7200, ...secret }
   const board = {

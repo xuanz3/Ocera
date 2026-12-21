@@ -117,7 +117,7 @@ async function exercise(kind) {
     await until(() => !document.querySelector('.app').classList.contains('input-priority'))
     assert.equal(await q('.custom-caret').count(), 1)
     console.log(
-      '通过　定行、聚焦、光标、高速输入自动减负与恢复、选文、配对、主题、反向中断、系统减弱与偏好持久化',
+      'Typewriter mode, focus, caret, typing pace, selection, pairing, themes, interruption, reduced motion and preference persistence passed',
     )
     await ctx.close()
 
@@ -169,7 +169,7 @@ async function exercise(kind) {
     await t.waitForFunction(() => document.querySelector('.page-title input')?.value === '无名信笺')
     await t.waitForFunction(() => !document.querySelector('.left-pane'))
     assert.deepEqual(errors, [])
-    console.log('通过　触控视口、标点定制与插入、光标移动、撤销保焦、旋转、抽屉和章节切换')
+    console.log('Touch controls, punctuation, caret, undo, orientation and navigation passed')
   } finally {
     await browser.close()
   }

@@ -32,7 +32,7 @@ function sample() {
   p.chapters.push(chapter(ch.bookId, '尾声'))
   return p
 }
-test('段落、引号、别名、场景与 UTF-16 原句坐标', () => {
+test('Paragraphs, dialogue, aliases and scenes retain UTF-16 source offsets', () => {
   const p = sample(),
     ch = p.chapters[0]
   const [x, y, z] = panelList(p.episodes[0])
@@ -50,7 +50,7 @@ test('段落、引号、别名、场景与 UTF-16 原句坐标', () => {
   assert.throws(() => makeSheets(p, ch, trimmed, 0))
   assert.throws(() => excerpt(ch.text, { from: 6, to: 5 }))
 })
-test('重复对白删去一处时，不自动误绑到同一句', () => {
+test('Deleting one of two identical lines never rebinds the other', () => {
   const text = '前文。\n“你好。”\n过了一年。\n“你好。”'
   const link = excerpt(text, paragraphs(text)[1])
   assert.equal(link.repeated, true)
@@ -59,7 +59,7 @@ test('重复对白删去一处时，不自动误绑到同一句', () => {
   const single = excerpt('书页', { from: 0, to: 2 })
   assert.equal(locate('再见书页。', single).from, 2)
 })
-test('跨页移动保持格号引用，删除话只移除本话的参考图', () => {
+test('Panel references survive page moves and episode deletion removes only its own art', () => {
   const p = sample(),
     ep = p.episodes[0]
   const original = structuredClone(p)
@@ -74,7 +74,7 @@ test('跨页移动保持格号引用，删除话只移除本话的参考图', ()
   assert.equal(withEpisodes(p, []).panelImages.length, 0)
   assert.deepEqual(p, original)
 })
-test('按场景分叉筛除未来剧情、未定位事实、后续分镜及上下文，原稿不变', async () => {
+test('A scene fork excludes future events, unanchored facts and later panels', async () => {
   const p = sample()
   const [at, tail] = p.chapters
   const upcoming = { ...p.episodes[0], id: 'later', chapterId: tail.id, pages: makeSheets(p, tail, [], 3) }
@@ -112,7 +112,7 @@ test('按场景分叉筛除未来剧情、未定位事实、后续分镜及上�
   assert.equal(full.episodes.length, 1)
   assert.equal(panelList(full.episodes[0]).length, 4)
 })
-test('分镜随项目备份和增量同步，正文编辑不重传分镜与附件', async () => {
+test('Backups retain storyboards without retransmitting unchanged attachments', async () => {
   const p = sample()
   assert.deepEqual(await unpack(await pack(p)), p)
   const text = { ...p, chapters: p.chapters.map((c) => ({ ...c, text: '新稿' })) }
@@ -127,7 +127,7 @@ test('分镜随项目备份和增量同步，正文编辑不重传分镜与附�
   assert.deepEqual(next.episodes, q.episodes)
   assert.equal(p.chapters[0].text, q.chapters[0].text)
 })
-test('分镜脚本输出不含引用上下文或图片，私密项目阻止导出', async () => {
+test('Storyboard scripts omit context and images and block private exports', async () => {
   const p = sample()
   const ep = p.episodes[0],
     x = panelList(ep)[0]
@@ -142,7 +142,7 @@ test('分镜脚本输出不含引用上下文或图片，私密项目阻止导�
   assert.throws(() => syncPacket(p, 1), /私密/)
   assert.equal(fork(p, p.chapters[0], '私密支线').private, true)
 })
-test('拒绝损坏的格、跨项目引用及非本机图片', () => {
+test('Invalid panels, cross-project references and remote images are rejected', () => {
   for (const change of [
     (p) => (p.episodes[0].pages = []),
     (p, x) => (x.placeId = 'unknown'),

@@ -112,7 +112,7 @@ async function run() {
       await click('关闭面板')
     }
     assert.deepEqual(errors, [])
-    console.log('通过　空白建图、临时绘图、城市档案、周长与地形修改、页面历史、滚轮和触控捏合、横竖屏')
+    console.log('Drawing, cities, terrain, history, zoom gestures and orientation passed')
   } finally {
     await browser.close()
   }

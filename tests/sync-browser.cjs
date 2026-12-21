@@ -133,7 +133,7 @@ const edit = (page, id, text) =>
   )
 const body = (page, id) =>
   page.evaluate(async (id) => (await app.loadAll()).projects.find((p) => p.id === id).chapters[0].text, id)
-test('普通项目双端核对后创建隔离副本，关闭弹窗后双向增量，冲突时保留两份', async (t) => {
+test('Two devices sync independent copies and preserve conflicts after closing the dialog', async (t) => {
   const [a, b] = await Promise.all([device(t), device(t)])
   const copy = await connect(a, b)
   assert.notEqual(copy, 'demo')
@@ -156,7 +156,7 @@ test('普通项目双端核对后创建隔离副本，关闭弹窗后双向增�
   assert.equal(await body(a, 'demo'), '台式机修改')
   assert.equal(await body(b, copy), '笔记本修改')
 })
-test('项目转私密后不再发送更新，连接可以主动关闭', async (t) => {
+test('Private projects stop sending updates and connections can close explicitly', async (t) => {
   const [a, b] = await Promise.all([device(t), device(t)])
   const id = await connect(a, b)
   await a.evaluate(async () => {
@@ -169,7 +169,7 @@ test('项目转私密后不再发送更新，连接可以主动关闭', async (t
   await b.evaluate(() => app.stopSync())
   assert.equal(await b.evaluate(() => app.getSync().phase), 'idle')
 })
-test('短时间累计改动与大段删除保留前稿，书籍扩展字段可完整往返', async (t) => {
+test('Burst edits and large deletions snapshot earlier drafts and preserve book extensions', async (t) => {
   const a = await device(t)
   const result = await a.evaluate(async () => {
     const start = app.current('demo').chapters[0].text
@@ -190,7 +190,7 @@ test('短时间累计改动与大段删除保留前稿，书籍扩展字段可�
   assert.equal(result.book.terms[0].description, '船')
 })
 
-test('历史窗口定位下一处并局部恢复，同时保留恢复前的完整稿件', async (t) => {
+test('History navigation restores a passage and keeps the previous full draft', async (t) => {
   const page = await device(t)
   const before = '日出\n海鸟盘旋\n旧船'
   const now = '日落\n海鸟盘旋\n新船'

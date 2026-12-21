@@ -6,7 +6,7 @@ import { manuscriptDoc, indexDocument, plainSlice } from '../src/editorModel.ts'
 
 const body = (node) => indexDocument(node).text
 
-test('跨段选择、粘贴、替换、撤销和重做均保留首尾空白与空段', () => {
+test('Cross-paragraph editing preserves edge whitespace and empty lines', () => {
   const manuscripts = ['', '\n', 'a', '\na\n', 'abc\n\n xyz', '\n\n', 'か😎中\n文\n\n', '[abc$?\n漢字.\\']
   const pastes = ['', '字', '\n', '\n\nabc\n', '  test\n  ', '\t\n123\n\n']
   for (const text of manuscripts) {
@@ -47,14 +47,14 @@ test('跨段选择、粘贴、替换、撤销和重做均保留首尾空白与�
   }
 })
 
-test('粘贴只统一换行符，保留中日韩文字、全角空格、制表符和组合字符', () => {
+test('Paste normalizes line endings while preserving CJK, spaces, tabs and combining marks', () => {
   const state = EditorState.create({ doc: manuscriptDoc('') })
   const text = '　朝日\r\n\t한글\r\r海风　\n🪶 e\u0301'
   const tx = state.tr.replaceSelection(plainSlice(text))
   assert.equal(body(tx.doc), '　朝日\n\t한글\n\n海风　\n🪶 e\u0301')
 })
 
-test('恢复反向选区保留光标方向，较短的新版本将越界光标限制在稿内', () => {
+test('Reverse selections retain direction and clamp to a shorter draft', () => {
   const index = indexDocument(manuscriptDoc('窗\n\n那盏灯\n'))
   const range = index.selection(6, 1)
   assert.equal(index.offset(range.anchor), 6)
@@ -65,7 +65,7 @@ test('恢复反向选区保留光标方向，较短的新版本将越界光标�
   assert.equal(restored.offset(shorter.head), 0)
 })
 
-test('高亮优先匹配较长角色名，搜索支持字面特殊字符、跨段文字和大小写选项', () => {
+test('Highlights prefer longer names and search supports literal, multiline and case options', () => {
   const doc = manuscriptDoc('林 雾林 林岚 [a].*+ $^?{}|()\\\n\nZoe ZOE zoe')
   const index = indexDocument(doc)
   const hits = (terms, exact) =>
@@ -78,7 +78,7 @@ test('高亮优先匹配较长角色名，搜索支持字面特殊字符、跨�
   assert.deepEqual(hits(['']), [])
 })
 
-test('跨段全部替换为不同长度的段落后一次撤销恢复整章', () => {
+test('One undo restores a chapter after replacing paragraphs of different lengths', () => {
   const text = '甲\n乙\n\n甲\n乙。甲\n乙'
   let state = EditorState.create({ doc: manuscriptDoc(text), plugins: [history()] })
   const tx = state.tr
@@ -96,7 +96,7 @@ test('跨段全部替换为不同长度的段落后一次撤销恢复整章', ()
   assert.equal(body(state.doc), text)
 })
 
-test('长章尾部的选区和搜索命中不会按段落数量偏移', () => {
+test('Paragraph counts do not shift selections or search results near the end of a long chapter', () => {
   const text = '河岸边，潮水缓慢地漫过了桥墩。\n\n'.repeat(8000) + '末段🌊'
   const doc = manuscriptDoc(text)
   const index = indexDocument(doc)

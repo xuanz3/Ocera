@@ -51,7 +51,7 @@ function sample() {
 
 const valueAt = (p, at, field) => facts(p, at, 'lin').result.get(field)?.value
 
-test('独立世界可以先记事，创建作品后仍能引用原角色', () => {
+test('Events created before a book keep their character references', () => {
   const p = project('晨湾')
   assert.deepEqual(p.books, [])
   assert.deepEqual(p.chapters, [])
@@ -79,7 +79,7 @@ test('独立世界可以先记事，创建作品后仍能引用原角色', () =>
   assert.equal(facts(p, first, 'someoneElse').result.size, 0)
 })
 
-test('先写小说会创建一章，章节集合彼此独立', () => {
+test('Starting a novel creates an independent chapter collection', () => {
   const p = project('晨湾', '向北')
   assert.equal(p.books.length, 1)
   assert.equal(p.chapters.length, 1)
@@ -93,7 +93,7 @@ test('先写小说会创建一章，章节集合彼此独立', () => {
   assert.deepEqual(first.people, [])
 })
 
-test('第 8 日获得的技能在第 3 日不可用，后作同一正史可见，倒叙仍遵守故事时间', () => {
+test('Abilities follow world time across sequels and flashbacks', () => {
   const { p, departure, lesson, home, sequel, flashback } = sample()
   assert.equal(valueAt(p, departure, '技能'), undefined)
   assert.equal(valueAt(p, lesson, '技能'), '辨认星图')
@@ -108,7 +108,7 @@ test('第 8 日获得的技能在第 3 日不可用，后作同一正史可见�
   assert.equal(valueAt(p, sequel, '持有物'), '无')
 })
 
-test('事件单独指定生效日时覆盖来源章节日期', () => {
+test('An explicit event date overrides the source chapter date', () => {
   const { p, lesson, home, sequel } = sample()
   const skill = p.events.find((e) => e.id === 'skill')
   skill.time = 12
@@ -117,7 +117,7 @@ test('事件单独指定生效日时覆盖来源章节日期', () => {
   assert.equal(valueAt(p, sequel, '技能'), '辨认星图')
 })
 
-test('跨作品的模糊时间只标记受影响字段，补齐日期后重新计算', () => {
+test('Ambiguous dates affect only related fields and resolve when completed', () => {
   const { p, lesson, sequel } = sample()
   delete lesson.day
   lesson.time = '有雾的冬天'
@@ -132,7 +132,7 @@ test('跨作品的模糊时间只标记受影响字段，补齐日期后重新�
   assert.equal(valueAt(p, sequel, '技能'), '辨认星图')
 })
 
-test('插入章节和改名不破坏伏笔、回收章与原文定位', () => {
+test('Inserting chapters and renaming characters preserves clues and original references', () => {
   const { p, departure, lesson, home } = sample()
   const clue = p.clues[0]
   p.chapters.unshift(chapter('a', '序章', '序', '同样有一道裂口。'))
@@ -147,7 +147,7 @@ test('插入章节和改名不破坏伏笔、回收章与原文定位', () => {
   assert.equal(quoteState(p, clue.chapterId, clue.quote), '出处待核对')
 })
 
-test('删去原句会标记出处，保留已确认事实，撤销事件才回退上一状态', () => {
+test('Deleting a source sentence flags it for review without reverting confirmed facts', () => {
   const { p, home, sequel } = sample()
   const gift = p.events.find((e) => e.id === 'give')
   home.text = '风停了。'
@@ -158,7 +158,7 @@ test('删去原句会标记出处，保留已确认事实，撤销事件才回�
   assert.equal(valueAt(p, sequel, '持有物'), '旧旗')
 })
 
-test('章节移入回收站后来源待核对，恢复后原句与关联记录仍可用', () => {
+test('Restoring a trashed chapter reconnects its original passages and records', () => {
   const { p, lesson, sequel } = sample()
   const skill = p.events.find((e) => e.id === 'skill')
   const original = structuredClone(p)
@@ -172,7 +172,7 @@ test('章节移入回收站后来源待核对，恢复后原句与关联记录�
   assert.deepEqual(p, original)
 })
 
-test('IF 分支保留分叉章和另一部作品，清除本书后续及回收站的引用', () => {
+test('Branches retain the fork chapter and other books while clearing later references', () => {
   const { p, lesson, flashback } = sample()
   flashback.deleted = Date.now()
   p.events.push({
@@ -206,7 +206,7 @@ test('IF 分支保留分叉章和另一部作品，清除本书后续及回收�
   )
 })
 
-test('两个分支从同一快照出发，修改、删除与正史的后续更改互相隔离', () => {
+test('Sibling branches and the original remain independent after edits and deletion', () => {
   const { p, lesson } = sample()
   const original = structuredClone(p)
   const one = fork(p, lesson, '晴天')
@@ -229,7 +229,7 @@ test('两个分支从同一快照出发，修改、删除与正史的后续更�
   assert.deepEqual(two, frozen)
 })
 
-test('TXT 支持 UTF-8 BOM、混合换行、序言和中文章回标题', () => {
+test('Text import handles UTF-8 BOM, mixed line endings, prefaces and Chinese chapter headings', () => {
   const list = parseText('\uFEFF序言\r\n第一章 雨\r\n　　开船。\r第2回 潮\n返航。\n', 'a')
   assert.deepEqual(
     list.map((c) => c.title),
@@ -243,7 +243,7 @@ test('TXT 支持 UTF-8 BOM、混合换行、序言和中文章回标题', () => 
   assert.equal(new Set(list.map((c) => c.id)).size, list.length)
 })
 
-test('Markdown 保留正文格式、空行、内嵌标点与末尾空章', () => {
+test('Markdown preserves formatting, blank lines, inline punctuation and a final empty chapter', () => {
   const list = parseText('# 来信\n**亲启**\n\n## 月夜\n> 夜は静か。\n\t별\n### 次日\n', 'b')
   assert.deepEqual(
     list.map((c) => c.title),
@@ -256,7 +256,7 @@ test('Markdown 保留正文格式、空行、内嵌标点与末尾空章', () =>
   assert.ok(list.every((c) => c.bookId === 'b'))
 })
 
-test('没有标题的长篇稿按一章导入，保留空行和末尾空白', () => {
+test('A long untitled manuscript imports as one chapter with trailing whitespace intact', () => {
   const text = '　　舟行。\n\n手稿 #58　🌕\n'.repeat(6000)
   const list = parseText(text, 'a')
   assert.equal(list.length, 1)

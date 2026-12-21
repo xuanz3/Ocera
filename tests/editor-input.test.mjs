@@ -8,7 +8,7 @@ import { continueIndent, deletePair, moveGrapheme, pairing, restoredSelection } 
 import { EditorMarks } from '../src/editorWindow.ts'
 
 const count = (text) => Array.from(text).filter((c) => !/\s/.test(c)).length
-test('恢复旧稿只保留相同选文，内容变化时折叠到安全字素边界', () => {
+test('Restoring a draft keeps matching selections and otherwise uses a safe grapheme boundary', () => {
   assert.deepEqual(restoredSelection('前海风', 3, 1, '旧海风'), { anchor: 3, head: 1 })
   assert.deepEqual(restoredSelection('新内容', 3, 1, '旧海风'), { anchor: 1, head: 1 })
   assert.deepEqual(restoredSelection('👩🏻‍💻进港', 3, 1, '旧海风'), { anchor: 0, head: 0 })
@@ -21,7 +21,7 @@ function editor(text, a = 0, b = a) {
   return EditorState.create({ doc, selection: index.selection(a, b), plugins: [history()] })
 }
 
-test('中文标点成对输入，光标在中间，已有结束符可跳过，空对可一次删除', () => {
+test('Chinese punctuation supports pairing, skipping and deleting an empty pair', () => {
   const initial = editor('海上', 1)
   for (const pair of ['“”', '‘’', '「」', '『』', '《》', '（）', '【】', '[]', '{}', '""', "''"]) {
     const inserted = initial.apply(pairing(initial, pair[0]))
@@ -38,7 +38,7 @@ test('中文标点成对输入，光标在中间，已有结束符可跳过，�
   assert.equal(pairing(initial, '潮声'), undefined)
 })
 
-test('引号包围反向跨段选区并保留选区方向，覆盖全选与空稿', () => {
+test('Wrapping a reverse selection in quotes preserves its direction', () => {
   const initial = editor('风\n海上', 3, 0)
   const wrapped = pairing(initial, '“')
   assert.equal(read(wrapped.doc), '“风\n海”上')
@@ -49,7 +49,7 @@ test('引号包围反向跨段选区并保留选区方向，覆盖全选与空�
   assert.equal(read(pairing(editor(''), '「').doc), '「」')
 })
 
-test('手写缩进使用原始空格，粘贴原样保留右符和段落', () => {
+test('Manual indent preserves spaces and paste keeps closing marks and paragraphs', () => {
   for (const indent of ['　　', '\t', '  ', '　 \t']) {
     const state = editor(indent + '海浪', indent.length + 1)
     const tx = continueIndent(state)
@@ -62,7 +62,7 @@ test('手写缩进使用原始空格，粘贴原样保留右符和段落', () =>
   assert.equal(read(pasted.doc), '　　潮“\n”\n甲')
 })
 
-test('光标按字素跨过旗帜、肤色、家庭表情、组合音标与连续空段', () => {
+test('Caret movement respects complex emoji, combining marks and empty paragraphs', () => {
   const clusters = ['甲', '🌕', '👩🏽‍🎨', '🇨🇦', '👨‍👩‍👧‍👦', 'e\u0301', '\n', '\n', '한', 'う\u3099']
   let state = editor(clusters.join(''))
   const index = indexDocument(state.doc)
@@ -80,7 +80,7 @@ test('光标按字素跨过旗帜、肤色、家庭表情、组合音标与连�
   assert.equal(moveGrapheme(selected, 1).selection.head, 4)
 })
 
-test('跨段删除、插入、换行、撤销和重做的增量索引与全量文稿完全一致', () => {
+test('Incremental offsets match a full scan after edits, line breaks, undo and redo', () => {
   let state = editor('甲\n\n乙🍎\n　丙\t', 1)
   const index = indexDocument(state.doc)
   function apply(tx) {
@@ -114,7 +114,7 @@ test('跨段删除、插入、换行、撤销和重做的增量索引与全量�
   }
 })
 
-test('十万字单章连续编辑只扫描局部，窗口切换能恢复角色名与查找高亮', () => {
+test('A 100k-character chapter scans local edits and restores highlights after switching views', () => {
   const line = '风从堤岸上吹来。林禾带着图纸去登船。\n'
   let state = editor(line.repeat(6000))
   const index = indexDocument(state.doc)
@@ -150,7 +150,7 @@ test('十万字单章连续编辑只扫描局部，窗口切换能恢复角色�
   assert.equal(index.text, read(state.doc))
 })
 
-test('组词期间仅映射高亮，确认后刷新当前窗口并恢复搜索命中状态', () => {
+test('Composition maps existing highlights and refreshes visible matches after commit', () => {
   let state = editor('林\n远处')
   const index = indexDocument(state.doc)
   const marks = new EditorMarks()
@@ -169,7 +169,7 @@ test('组词期间仅映射高亮，确认后刷新当前窗口并恢复搜索�
   assert.equal(index.text, '林禾\n远处')
 })
 
-test('跨段命中不会被相邻段的单字编辑截断', () => {
+test('Adjacent edits preserve matches that span paragraphs', () => {
   let state = editor('天气\n林\n禾在桥上\n遠方')
   const index = indexDocument(state.doc)
   const marks = new EditorMarks()

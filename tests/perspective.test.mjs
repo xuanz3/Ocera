@@ -57,7 +57,7 @@ const reader = (chapter) => ({ personId: '', chapterId: chapter.id })
 const hears = (chapter, personId = 'shen') => ({ personId, chapterId: chapter.id })
 const shen = { personId: 'shen' }
 
-test('作者完全沿用原有事件顺序和状态推演，包括独立、回收站和时间未定的事件', () => {
+test('The author view preserves event order for detached, trashed and undated events', () => {
   const { p, event, first, second, flashback, unknown } = fixture()
   p.events = [
     event('开', first),
@@ -73,7 +73,7 @@ test('作者完全沿用原有事件顺序和状态推演，包括独立、回�
   }
 })
 
-test('旧记录只让本书读者自叙述章获知；倒叙不因较早的故事时间而剧透', () => {
+test('Legacy events reveal facts in reading order even in flashbacks', () => {
   const { p, event, first, flashback, last, future } = fixture()
   const e = event('旧事', flashback)
   assert.equal(canSeeEvent(p, first, e, 'author'), true)
@@ -87,7 +87,7 @@ test('旧记录只让本书读者自叙述章获知；倒叙不因较早的故�
   assert.equal(canSeeEvent(p, last, event('独立', undefined, { time: 2 }), 'reader'), false)
 })
 
-test('空列表仅作者；显式名单取代默认，允许读者在每本书不同章节获知', () => {
+test('Explicit reveal lists override defaults and empty lists restrict events to the author', () => {
   const { p, event, first, second, last, parallel, future } = fixture()
   const e = event('真相', first, { reveals: [] })
   assert.equal(canSeeEvent(p, last, e, 'author'), true)
@@ -101,7 +101,7 @@ test('空列表仅作者；显式名单取代默认，允许读者在每本书�
   assert.equal(canSeeEvent(p, last, e, { personId: '' }), false)
 })
 
-test('人物用获知章的世界时间，叙述章与获知章独立；同书同日用章序，跨书未定时保密', () => {
+test('Character knowledge follows reveal order and uncertain dates stay private across books', () => {
   const { p, event, first, second, flashback, last, parallel, future, unknown } = fixture()
   const e = event('线索', flashback, { reveals: [hears(last), hears(first, 'xu')] })
   assert.equal(canSeeEvent(p, second, e, shen), false)
@@ -118,7 +118,7 @@ test('人物用获知章的世界时间，叙述章与获知章独立；同书�
   assert.equal(canSeeEvent(p, first, e, shen), true)
 })
 
-test('隐藏更改不覆盖旧认知；隐藏的跨书未知字段不会通过待核对提示泄露', () => {
+test('Hidden changes preserve earlier knowledge without leaking unknown fields', () => {
   const { p, event, first, second, last, unknown } = fixture()
   p.events = [
     event('铁钥匙', first, { reveals: [reader(first), hears(first)] }),
@@ -138,7 +138,7 @@ test('隐藏更改不覆盖旧认知；隐藏的跨书未知字段不会通过�
   assert.deepEqual(p, before)
 })
 
-test('重排、移除知情者、回收或永久删除揭示章时立即失效，恢复后重新按章节判断', () => {
+test('Changing reveal chapters immediately invalidates stale knowledge', () => {
   const { p, event, first, second, last } = fixture()
   const e = event('钥匙', first, { reveals: [reader(second), hears(second)] })
   const visible = (at, who = 'reader') => canSeeEvent(p, at, e, who)

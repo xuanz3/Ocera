@@ -35,7 +35,7 @@ function writer(text, anchor = 0, head = anchor) {
   }
 }
 
-test('连续删除跨空段，每键只删一个字素，撤销还原全部原文', () => {
+test('Held deletion crosses blank paragraphs one grapheme at a time and supports undo', () => {
   const family = ['甲', '\n', '\n', '👩🏻‍🏫', '🇨🇳', 'e\u0301', '岸', 'う\u3099', '！']
   for (const dir of [1, -1]) {
     const raw = family.join('')
@@ -52,13 +52,13 @@ test('连续删除跨空段，每键只删一个字素，撤销还原全部原�
     assert.equal(w.index.text, raw)
   }
 })
-test('选区删除跨段，只删选文', () => {
+test('Deleting a cross-paragraph selection preserves surrounding text', () => {
   const w = writer('甲乙\n丙丁', 4, 1)
   w.apply(deleteGrapheme(w.state, -1))
   assert.equal(w.index.text, '甲丁')
   assert.deepEqual(w.range(), [1, 1])
 })
-test('双击字素，三击符号间文字，四击段落', () => {
+test('Successive clicks select a grapheme, a phrase and a paragraph', () => {
   const phrase = '潮水🌊在涨'
   const line = '船长说：“ ' + phrase + ' ！”'
   const w = writer('序言\n' + line + '\n下一段')
@@ -74,7 +74,7 @@ test('双击字素，三击符号间文字，四击段落', () => {
   }
 })
 
-test('三种 Tab 缩进、反向选区与 Shift+Tab 还原；下一段首不纳入范围', () => {
+test('All three Tab styles preserve reverse selections and support Shift+Tab', () => {
   for (const [mode, unit] of [
     ['wide', '　　'],
     ['spaces', '    '],
@@ -94,7 +94,7 @@ test('三种 Tab 缩进、反向选区与 Shift+Tab 还原；下一段首不纳�
     assert.equal(blank.index.text, '')
   }
 })
-test('复制、上移、下移、引文切换保持跨段内容与方向', () => {
+test('Paragraph duplication, movement and quotation preserve selection direction', () => {
   const w = writer('甲\n乙\n丙\n丁', 5, 2)
   w.command('up')
   assert.equal(w.index.text, '乙\n丙\n甲\n丁')
@@ -111,7 +111,7 @@ test('复制、上移、下移、引文切换保持跨段内容与方向', () =>
   assert.equal(w.index.text, '甲\n乙\n丙\n乙\n丙\n丁')
   assert.deepEqual(w.range(), [9, 6])
 })
-test('场景分隔独占一行且不擦除选文', () => {
+test('Scene breaks occupy their own line without losing the selection', () => {
   const w = writer('两岸', 1)
   w.command('scene')
   assert.equal(w.index.text, '两\n* * *\n岸')
@@ -120,7 +120,7 @@ test('场景分隔独占一行且不擦除选文', () => {
   x.command('scene')
   assert.equal(x.index.text, '两岸\n* * *\n')
 })
-test('全文改写保留上下文与选区，一次撤销，再做恢复，支持空稿', () => {
+test('Whole-document rewrites preserve context and selection through undo and redo', () => {
   const text = '序言\n海风穿过灯塔，白昼消逝。\n尾声'
   const after = '　　序言\n\n　　海风穿过灯塔，白昼消逝。\n　　尾声'
   const w = writer(text, text.indexOf('灯塔'), text.indexOf('灯塔') + 2)
@@ -138,7 +138,7 @@ test('全文改写保留上下文与选区，一次撤销，再做恢复，支�
   w.undo()
   assert.equal(w.index.text, after)
 })
-test('最近按键间隔和组词模式分级', () => {
+test('Recent key intervals and composition determine the typing pace', () => {
   assert.deepEqual(
     [300, 140, 67, 25].map((n) => recentPace(n)),
     ['slow', 'normal', 'fast', 'rapid'],
@@ -146,14 +146,14 @@ test('最近按键间隔和组词模式分级', () => {
   assert.equal(recentPace(20, true), 'ime')
 })
 
-test('改写原选文后折叠光标，后续按键不会误删另一段', () => {
+test('Rewriting the selection collapses the caret before the next keystroke', () => {
   const w = writer('甲乙丙丁', 3, 1)
   w.apply(rewriteDocument(w.state, w.index, '甲新版丁').tx)
   assert.equal(w.state.selection.empty, true)
   w.apply(w.state.tr.insertText('！'))
   assert.equal(w.index.text.replace('！', ''), '甲新版丁')
 })
-test('三击收尾标点选取相邻短句，段间不会串选', () => {
+test('Triple-clicking punctuation selects a nearby phrase within its paragraph', () => {
   const w = writer('岸外，天已亮。\n海')
   w.apply(clickSelection(w.state, w.index.pos(6), 3))
   assert.equal(w.index.text.slice(...w.range()), '天已亮')

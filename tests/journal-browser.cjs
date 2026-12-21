@@ -119,7 +119,7 @@ async function fixture(t) {
   const page = await tab(true)
   return { page, tab }
 }
-test('十万字章节每键只写变更，已提交后连同确认记录一起清理', async (t) => {
+test('Large chapters journal only changes and clear acknowledged edits after commit', async (t) => {
   const { page } = await fixture(t)
   const result = await page.evaluate(async () => {
     let text = app.current('p').chapters[0].text
@@ -158,7 +158,7 @@ test('十万字章节每键只写变更，已提交后连同确认记录一起�
   assert.equal(result.stored, true)
 })
 
-test('活动窗口的暂存稿不可见，中断后可核对并另存私密副本，原稿保持不变', async (t) => {
+test('Active drafts stay hidden until interruption and recover as private copies', async (t) => {
   const { page, tab } = await fixture(t)
   const second = await tab()
   await page.evaluate(async () => {
@@ -187,7 +187,7 @@ test('活动窗口的暂存稿不可见，中断后可核对并另存私密副�
   assert.equal(await second.evaluate(async () => (await entries()).length), 0)
 })
 
-test('回收、恢复和永久移除均清理孤立日志，旧窗口迟到的写入无法复活它', async (t) => {
+test('Trash, restore and removal prevent late writes from reviving orphaned journals', async (t) => {
   const { page, tab } = await fixture(t)
   const second = await tab()
   await page.evaluate(async () => {
@@ -218,7 +218,7 @@ test('回收、恢复和永久移除均清理孤立日志，旧窗口迟到的�
   assert.equal(await page.evaluate(async () => (await entries()).length), 0)
 })
 
-test('并发写入失败时日志不丢失，保留冲突副本后清理，交替切章不串稿', async (t) => {
+test('Failed concurrent writes preserve journals until the conflict copy is saved', async (t) => {
   const { page, tab } = await fixture(t)
   const second = await tab()
   await page.evaluate(async () => {
@@ -251,7 +251,7 @@ test('并发写入失败时日志不丢失，保留冲突副本后清理，交�
   assert.deepEqual(result, { rows: 0, first: '已保存', second: ['新甲', '新乙'] })
 })
 
-test('中止保存事务时仍可预览，重试提交后日志与正文原子更新', async (t) => {
+test('Aborted saves remain previewable and retries commit journal and text together', async (t) => {
   const { page } = await fixture(t)
   const result = await page.evaluate(async () => {
     draft('保留前稿')
@@ -290,7 +290,7 @@ test('中止保存事务时仍可预览，重试提交后日志与正文原子�
   assert.deepEqual(result, { rejected: true, version: 1, canRead: true, after: 0, stored: true })
 })
 
-test('明确清除仅处理被选中的暂存，另一个中断窗口仍可恢复', async (t) => {
+test('Discarding one draft leaves recovery data from other windows intact', async (t) => {
   const { page, tab } = await fixture(t)
   const second = await tab()
   await page.evaluate(async () => {
@@ -314,7 +314,7 @@ test('明确清除仅处理被选中的暂存，另一个中断窗口仍可恢�
   assert.equal(await reopened.evaluate(async () => (await app.loadAll()).projects.length), 1)
 })
 
-test('旧版 v3 项目、引用与快照在升级后原样保留', async (t) => {
+test('Version 3 migration preserves projects, references and snapshots', async (t) => {
   const { page, tab } = await fixture(t)
   const saved = await page.evaluate(() => app.loadAll())
   await page.close()

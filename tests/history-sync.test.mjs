@@ -37,7 +37,7 @@ const p = {
   clues: [],
 }
 
-test('局部恢复一段或一句，保留其他差异，不切断表情符号', () => {
+test('Restoring a sentence or paragraph preserves unrelated changes and emoji', () => {
   const old = '雾🌊散了，海面上有一艘旧船。\n海岸\n第三行\n'
   const text = '雾🌑散了，海面上有一艘新船。\n海岸\n第三段\n'
   const hunks = differences(old, text)
@@ -46,7 +46,7 @@ test('局部恢复一段或一句，保留其他差异，不切断表情符号',
   assert.equal(restoreHunk(text, hunks[1]), text.replace('新', '旧'))
   assert.throws(() => restoreHunk(old, hunks[0]))
 })
-test('空章、空行、重排、相同段落和长稿差异均能重建原文', () => {
+test('Diffs reconstruct empty, reordered, repeated and long passages', () => {
   const samples = [
     '',
     '\n',
@@ -63,7 +63,7 @@ test('空章、空行、重排、相同段落和长稿差异均能重建原文',
       assert.equal(differences(old, next).reverse().reduce(restoreHunk, next), old)
     }
 })
-test('作品扩展字段往返，拒绝异常卷名、图库外字段和错误术语类型', async () => {
+test('Book extensions round-trip and invalid volumes, fields and term types are rejected', async () => {
   assert.deepEqual(await unpack(await pack(p)), p)
   for (const fields of [
     { volumeNotes: JSON.parse('{"__proto__":"x"}') },
@@ -75,7 +75,7 @@ test('作品扩展字段往返，拒绝异常卷名、图库外字段和错误�
     await assert.rejects(pack({ ...p, books: [{ ...p.books[0], ...fields }] }))
   }
 })
-test('增量仅替换指定项目的局部，拒绝错序、未载入和私密资料', () => {
+test('Deltas update the target project only and reject stale, unloaded or private data', () => {
   const copy = syncProject(syncPacket(p, 1), 'local', 1)
   const update = syncPacket({ ...p, books: [{ ...p.books[0], notes: '调整' }] }, 2, p)
   assert.deepEqual(update.chapters, ['c'])

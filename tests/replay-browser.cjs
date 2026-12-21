@@ -24,7 +24,7 @@ root.render(<StoryReplay {...data} close={()=>root.render(null)} jump={(id,quote
   define: { 'process.env.NODE_ENV': '"production"' },
 })
 const text = (type) => built.outputFiles.find((file) => file.path.endsWith(type)).text
-test('窄屏隐藏剧透、主动查看后续、切书、播放暂停和返回来源', async (t) => {
+test('Narrow replay screens respect spoiler controls, navigation, pause and source links', async (t) => {
   const launch = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }
   const browser = await chromium.launch({ headless: true, ...launch })
   t.after(() => browser.close())

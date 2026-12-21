@@ -23,7 +23,7 @@ import { atlasOf } from '../src/studioModel.ts'
 import { validateProject } from '../src/storage.ts'
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' / ' + b)
-test('多级地图投影、经线环绕、倾斜与缩放锚点', () => {
+test('Map projection preserves wraparound, tilt and zoom anchors across scales', () => {
   for (const [w, h] of [
     [1380, 860],
     [350, 790],
@@ -53,7 +53,7 @@ test('多级地图投影、经线环绕、倾斜与缩放锚点', () => {
   close(around(1, W - 1), 801)
   close(wrap(-1), 799)
 })
-test('旧图坐标与底图保持，空白选择不重新填充，默认模板可编辑', () => {
+test('Legacy maps retain coordinates and blank worlds stay empty', () => {
   const p = project('银河', '归途')
   p.id = 'mist-demo'
   const atlas = atlasOf(p)
@@ -69,7 +69,7 @@ test('旧图坐标与底图保持，空白选择不重新填充，默认模板�
   assert.throws(() => validateProject({ ...p, atlas: { ...map, planet: { name: 'bad', circumference: 0 } } }))
   assert.throws(() => validateProject({ ...p, atlas: { ...map, paths: [{ ...map.paths[0], rotation: 900 }] } }))
 })
-test('手绘降采样保留拐点和首尾，不改动原始点', () => {
+test('Stroke simplification retains turns and endpoints without mutating source points', () => {
   const points = [
     [1, 2],
     [2, 2],
@@ -85,7 +85,7 @@ test('手绘降采样保留拐点和首尾，不改动原始点', () => {
   ])
   assert.equal(points.length, 6)
 })
-test('独立页面往返，分支与已移除模块没有页面路由', () => {
+test('Page routes round-trip and exclude dialogs and retired modules', () => {
   for (const tab of ['map', 'person', 'place', 'relation', 'timeline', 'day', 'read', 'clue', 'lore']) {
     assert.deepEqual(route(path('world', tab), true), { mode: 'world', tab })
   }

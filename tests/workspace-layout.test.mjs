@@ -4,7 +4,7 @@ import { alter, fit, defaultShape, preferred, safeDesk, layoutKey } from '../src
 
 const wide = { x: 0, y: 0, w: 1440, h: 900 },
   small = { x: 18, y: 76, w: 300, h: 128 }
-test('可视区域临时收窄不会丢弃偏好尺寸，贴边随视口变化', () => {
+test('Temporary viewport reductions preserve preferred sizes and snapped edges', () => {
   const original = defaultShape('chapter', wide)
   const pinned = alter(original, wide, '', 900, 1000)
   assert.deepEqual(fit(pinned, small), { x: 24, y: 82, w: 288, h: 116 })
@@ -15,7 +15,7 @@ test('可视区域临时收窄不会丢弃偏好尺寸，贴边随视口变化',
   assert.equal(unstuck.right, false)
   assert.equal(unstuck.bottom, true)
 })
-test('反向缩放固定对侧，八个方向均保持可见', () => {
+test('Resizing anchors the opposite edge and keeps all eight handles visible', () => {
   const a = { x: 400, y: 200, w: 500, h: 400 }
   const b = alter(a, wide, 'nw', 60, -70)
   assert.deepEqual(fit(b, wide), { x: 460, y: 130, w: 440, h: 470 })
@@ -30,7 +30,7 @@ test('反向缩放固定对侧，八个方向均保持可见', () => {
     }
   }
 })
-test('旧窗口布局迁移、异常值和不同书籍的键相互隔离', () => {
+test('Window preferences migrate safely and remain independent across books', () => {
   const old = { x: 90, y: 212, w: 393, h: 280 }
   assert.deepEqual(fit(preferred(old, defaultShape('note', wide)), wide), old)
   const broken = preferred({ ...old, x: NaN, y: Infinity, w: -3 }, defaultShape('note', wide))

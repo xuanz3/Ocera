@@ -1,16 +1,16 @@
-# 创作统计与拼字验证
+# Writing statistics and sprint tests
 
-在 Ocera 目录中用 `node --experimental-strip-types --test tests/stats.test.mjs` 核对跨月、闰年、专注计时、数据格式和隐私边界。用 `node tests/stats-browser.cjs` 启动一次性 Chrome 环境，完成三端直连、合作冲刺、负增量扣减、关闭面板后继续写作和重载恢复。脚本使用项目现有的 Playwright、esbuild 和本机 Chrome，可通过 `CHROME_PATH` 指定浏览器。测试使用合成增量，无需运行生产服务。
+Run `node --experimental-strip-types --test tests/stats.test.mjs` from the project root to check month boundaries, leap years, focus timing, data formats and privacy. Run `node tests/stats-browser.cjs` to test three isolated Chrome clients, a shared goal, deletions, writing after closing the panel and reload recovery. The browser test uses Playwright, esbuild and local Chrome. Set `CHROME_PATH` to override the browser path. The test uses synthetic activity and requires no production service.
 
-## 手工核对
+## Manual checks
 
-1. 点底栏速度，修改日目标。输入 20 字再删 5 字，查看今日净增、周报和月报都增加 15。近一小时按本机分钟累计，不向上推算。章节目标与日目标分别管理。
-2. «冲刺与拼字» 可建立单人计时房。设置一分钟，开始后返回写作，倒计时结束后核对成绩，确认继续写作不改变本轮结果。关闭面板不会退出房间。
-3. 多人使用各自在 HTTPS 或 localhost 打开的 Ocera，处于同一局域网。房主创建后点邀请同伴，另一端点加入房间，粘贴邀请代码并复制应答码，房主粘贴后建立直连。房主逐人邀请，最多八人。全部准备好再开始计时。
-4. 限时拼字按净增排序，合作目标合计各席位非负进度，自习室只展示专注时长。专注以连续两次编辑间隔为准，超过一分钟的间隔不计。断开连接后只保留最近收到的进度。房主刷新或离开会解散房间，成绩不归档。
+1. Open statistics from the speed indicator and adjust the daily target. Enter 20 characters and delete five. Verify that the daily, weekly and monthly totals each increase by 15. The hourly count sums the last hour of local minute buckets. Chapter goals remain separate.
+2. Start a one-minute solo sprint and return to the manuscript. Check that writing after the deadline leaves the result unchanged. Closing the panel should keep you in the room.
+3. On the same local network, open Ocera over HTTPS or localhost on each device. Have the host generate an invitation. The guest joins, pastes the invitation and returns the answer code. The host accepts each reply separately. Start when everyone is ready. The room holds up to eight participants.
+4. Check that competitive results use net additions, shared goals sum each participant’s nonnegative progress and study rooms display focus time only. Gaps over a minute do not count toward focus time. A disconnected seat retains its last update. Reloading the host ends the room without archiving results.
 
-## 数据范围与限制
+## Data boundaries
 
-统计按浏览器本地日期汇总当前设备的所有项目，含本地私密项目。统计键仅记录每日净增、编辑次数、专注毫秒、目标和最近一小时各分钟的净增。多标签页同时编辑可能导致分钟统计互相覆盖，建议单窗口使用。清除网站数据也会移除统计。
+Statistics cover all projects on the current device, including private ones, grouped by local calendar date. The statistics record stores net additions, edit counts, focus milliseconds, targets and recent minute totals. Concurrent tabs can overwrite the same minute bucket. Prefer one writing window. Clearing site data also clears the statistics.
 
-主动配对时使用无 STUN、TURN 或中继的 WebRTC。配对码含临时连接凭据和网络候选地址，仅与可信同伴交换。连接后共享席位、在线状态、计时与目标、本轮净增及专注进度。自习室字数固定为零。自测仅证明临时 Chrome 上下文之间能够直连，访客网络隔离、浏览器策略及后台节流均可能影响实际使用。
+Pairing uses WebRTC without STUN, TURN or relay servers. Exchange the temporary credentials and network candidates only with trusted participants. Connected clients share seat information, presence, timing, goals, net additions and focus progress. Study rooms always report zero characters. Network isolation, browser policies and background throttling can affect real devices.

@@ -26,6 +26,7 @@
     "check:format": "prettier --check src server tests *.mjs vite.config.ts *.cjs",
     "db": "node server/maintenance.mjs",
     "test:server": "node --test tests/accounts.test.mjs tests/hub.test.mjs tests/maintenance.test.mjs tests/http.test.mjs tests/service.test.mjs",
+    "screenshots": "node tests/screenshots.cjs",
     "test:access": "node tests/access.cjs",
     "verify:release": "node verify-release.mjs",
     "check": "npm run check:format && npm run typecheck && npm test"

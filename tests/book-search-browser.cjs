@@ -63,7 +63,7 @@ async function verify(url) {
         getSelection().anchorNode.parentElement.closest('p').textContent.includes('黄铜钥匙'),
     )
     assert.equal(await read(), current)
-    console.log('同章与跨章跳到不同重复位置')
+    console.log('Repeated matches located within and across chapters')
 
     await open('林雾', '新名$&')
     await modal.getByRole('checkbox', { name: '全选匹配' }).click()
@@ -83,7 +83,7 @@ async function verify(url) {
     await button('章节历史', page).click()
     await button('恢复此版本').click()
     assert.equal(await read(), current)
-    console.log('逐条选择、预览失效与替换前快照恢复')
+    console.log('Selection, preview invalidation and snapshot recovery passed')
 
     await open('林雾', '北雾')
     await button('预览替换').click()
@@ -92,7 +92,7 @@ async function verify(url) {
     await button('章节历史', page).click()
     await button('恢复此版本').click()
     assert.equal(await read(), current)
-    console.log('原全选替换流程保持兼容')
+    console.log('Select-all replacement compatibility passed')
 
     await editor.focus()
     await page.keyboard.press('Control+End')
@@ -120,7 +120,7 @@ async function verify(url) {
     await button('确认替换已选 1 处').click()
     await modal.waitFor({ state: 'hidden' })
     assert.equal(await read(), prior.replace(/⁂(?=[^⁂]*$)/, ''))
-    console.log('整词、大小写、跨页选择、单处删除与窄屏布局')
+    console.log('Whole words, case, paged selection, deletion and narrow layouts passed')
 
     await page.setViewportSize({ width: 1380, height: 862 })
     const second = await ctx.newPage()
@@ -138,7 +138,7 @@ async function verify(url) {
     await modal.getByRole('alert').waitFor()
     assert.equal(await read(), before)
     assert.deepEqual(errors, [])
-    console.log('另一窗口更新后拒绝过期替换')
+    console.log('Stale replacements rejected after another window saved')
   } finally {
     await browser.close()
   }

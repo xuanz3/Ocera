@@ -72,14 +72,14 @@ async function run() {
     await key('Alt+Shift+ArrowRight')
     await page.waitForTimeout(350)
     await atStart(primary, '副章标记沈屿林雾')
-    assert.ok(await focus(primary), '对调后回到主栏')
+    assert.ok(await focus(primary), 'Return to the primary pane after swapping')
     await page.keyboard.insertText('接续')
     await atStart(primary, '副章标记沈屿林雾接续')
     await key('F6')
     assert.ok(await focus(secondary))
     await page.keyboard.insertText('继续')
     await atStart(secondary, '主章测试继续')
-    console.log('通过　副章查找、行内选词、词库、对调、双侧插入点恢复')
+    console.log('Second-pane search, terms, swapping and caret restoration passed')
     const divider = find('.pair-width')
     await divider.focus()
     await key('Shift+ArrowLeft')
@@ -94,7 +94,7 @@ async function run() {
     await page.mouse.move(130, 215, { steps: 7 })
     await key('Escape')
     await page.mouse.up()
-    assert.deepEqual(await box(noteBox), initial, '取消拖动')
+    assert.deepEqual(await box(noteBox), initial, 'Cancel the drag')
     await noteBox.locator('header').evaluate((el) => {
       el.addEventListener('gotpointercapture', (e) => (el.dataset.dragPointer = String(e.pointerId)), {
         once: true,
@@ -105,12 +105,12 @@ async function run() {
     await page.mouse.move(initial.x - 125, initial.y + 45, { steps: 4 })
     await noteBox.locator('header').evaluate((el) => {
       const id = Number(el.dataset.dragPointer)
-      if (!el.hasPointerCapture(id)) throw Error('窗口未捕获拖动指针')
+      if (!el.hasPointerCapture(id)) throw Error('The window did not capture the drag pointer')
       el.releasePointerCapture(id)
     })
     await page.mouse.move(initial.x - 155, initial.y + 48)
     await page.mouse.up()
-    assert.deepEqual(await box(noteBox), initial, '拖动时丢失指针捕获应复原')
+    assert.deepEqual(await box(noteBox), initial, 'Losing pointer capture should cancel the drag')
     await page.mouse.move(initial.x + 70, initial.y + 18)
     await page.mouse.down()
     await page.mouse.move(initial.x - 62, initial.y + 60, { steps: 6 })
@@ -128,7 +128,7 @@ async function run() {
     assert.ok(compact.width <= 325 && compact.height <= 272)
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.waitForTimeout(370)
-    assert.deepEqual(await box(noteBox), pinned, '屏幕恢复后尺寸保留')
+    assert.deepEqual(await box(noteBox), pinned, 'Restore window size after the viewport returns')
     await saved()
     await page.reload()
     await note.waitFor()
@@ -148,7 +148,7 @@ async function run() {
     await note.waitFor()
     await page.waitForTimeout(400)
     assert.equal(await note.inputValue(), '')
-    assert.deepEqual(await box(noteBox), initial, '新书独立读取旧布局')
+    assert.deepEqual(await box(noteBox), initial, 'New books should load a separate copy of the legacy layout')
     await note.fill('第二部作品')
     await button('移动便签').focus()
     await key('Alt+ArrowLeft')
@@ -157,15 +157,19 @@ async function run() {
     await find('.shelf-book').filter({ hasText: '雾港来信' }).click()
     await note.waitFor()
     await page.waitForTimeout(400)
-    assert.deepEqual(await box(noteBox), pinned, '返回原书后布局保留')
+    assert.deepEqual(await box(noteBox), pinned, 'Preserve the layout when returning to a book')
     assert.equal(await note.inputValue(), '随手记录')
-    assert.deepEqual(await note.evaluate((el) => [el.selectionStart, el.selectionEnd]), [1, 3], '便签选区恢复')
+    assert.deepEqual(
+      await note.evaluate((el) => [el.selectionStart, el.selectionEnd]),
+      [1, 3],
+      'Restore the note selection',
+    )
     await click('关闭便签')
     await click('转为悬浮')
     await find('.studio-window.chapter.floating').waitFor()
     await click('停靠为双栏')
     await click('关闭副章')
-    console.log('通过　旧版窗口布局迁移、取消拖动、键盘贴边缩放、视口变化和重载恢复')
+    console.log('Layout migration, drag cancellation, resizing and reload passed')
     await click('导入与备份')
     const fixture = Array.from(
       { length: 40 },
@@ -198,9 +202,9 @@ async function run() {
     assert.equal(await find('.chapter-tabs').count(), 0)
     assert.equal(await find('.chapter-row .entry').count(), 40)
     assert.deepEqual(errors, [])
-    console.log('通过　35 个标签查找跳转和批量关闭，40 章内容仍保留')
+    console.log('Search and bulk close preserved all 40 chapters across 35 tabs')
   } catch (e) {
-    console.log('页面异常', errors)
+    console.log('Page errors', errors)
     throw e
   } finally {
     await browser.close()

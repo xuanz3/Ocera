@@ -34,7 +34,7 @@ async function test() {
       window.dispatchEvent(e)
       return e.defaultPrevented
     }, added)
-    assert.equal(guarded, true, '刚输入的草稿必须触发关闭前保护')
+    assert.equal(guarded, true, 'A new edit must trigger the close warning')
     const changed = await doc(page)
     assert.equal(changed, added + original)
     await page.waitForFunction(() => document.querySelector('.saving')?.textContent.includes('已保存到本机'))
@@ -49,7 +49,7 @@ async function test() {
     await fresh.locator('.ProseMirror').waitFor()
     assert.equal(await doc(fresh), changed)
     assert.equal(await fresh.getByLabel('章节标题').inputValue(), title)
-    console.log('通过　平板尺寸下离线写入，显示保存后强制结束渲染进程，离线重开正文和标题一致')
+    console.log('Offline tablet drafts survived a renderer crash')
     await fresh.setViewportSize({ width: 1480, height: 870 })
     await btn(fresh, '世界观').click()
     await btn(fresh, '时间线').click()
@@ -63,7 +63,7 @@ async function test() {
     assert.match(await modal.innerText(), /旧日旅店/)
     await btn(fresh, '关闭').click()
     assert.match(await fresh.locator('.person-row').first().innerText(), /黄铜钥匙/)
-    console.log('通过　时间线跳转并精确选中原文，删改后保留设定和受影响章清单')
+    console.log('Timeline links selected original quotes and kept changed sources for review')
     await btn(fresh, '搜索全书').click()
     await modal.locator('input').first().fill('林雾')
     await modal.locator('input').last().fill('北雾')
@@ -73,7 +73,7 @@ async function test() {
     await btn(fresh, '章节历史').click()
     await btn(fresh, '恢复此版本').click()
     assert.equal(await doc(fresh), changed.replace('一枚黄铜钥匙落进她的掌心', '他没给她钥匙'))
-    console.log('通过　全书替换预览，回退当前章后与修改前逐字一致')
+    console.log('Replace preview and character-exact chapter rollback passed')
     await btn(fresh, '导入与备份').click()
     await modal.locator('input[type=file]').setInputFiles({
       name: 'broken.ocera',
@@ -86,7 +86,7 @@ async function test() {
     await fresh.reload()
     await fresh.locator('.ProseMirror').waitFor()
     assert.equal(await doc(fresh), before)
-    console.log('通过　界面拒绝损坏的备份，刷新后原有数据完好')
+    console.log('Damaged backups rejected and original data preserved after reload')
   } finally {
     await browser.close()
   }

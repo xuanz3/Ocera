@@ -14,7 +14,7 @@ function fixture(quota) {
       db.call(u.token, { action, ...p })
   return { a: use(one), b: use(two), c: use(three), one, two, three, db }
 }
-test('受邀账户、隐私、账户隔离、并发版本、撤回与空间上限', () => {
+test('Invitations, private data, account isolation, revision conflicts, withdrawals and quotas', () => {
   const { a, b, db } = fixture(3000),
     p = project('世界', '作品'),
     id = p.id
@@ -32,7 +32,7 @@ test('受邀账户、隐私、账户隔离、并发版本、撤回与空间上�
   assert.equal(a('index').files[0].bytes, 0)
   db.close()
 })
-test('账号仅提供个人资料和私有同步，旧社区与交易动作不可用', () => {
+test('The account API rejects retired community and commerce actions', () => {
   const { a, db } = fixture()
   assert.deepEqual(Object.keys(a('state')), ['me'])
   assert.deepEqual(Object.keys(a('state').me).sort(), ['id', 'name'])
@@ -53,7 +53,7 @@ test('账号仅提供个人资料和私有同步，旧社区与交易动作不�
     assert.throws(() => a(action))
   db.close()
 })
-test('快照、锁定、离线补算和未来能力隔离', () => {
+test('Simulation respects locks, snapshots, offline catch-up and future abilities', () => {
   const p = project('世界', '作品'),
     at = p.chapters[0]
   at.text = '林雾使用「大潮」。'
@@ -87,7 +87,7 @@ test('快照、锁定、离线补算和未来能力隔离', () => {
   assert.ok(!JSON.stringify(validateProject(isolateBook(p, at.bookId, false))).includes('大潮'))
 })
 
-test('拆书不携带私密作品的关联条目', () => {
+test('Separating a book excludes linked records from private works', () => {
   const p = project('设定', '第一部'),
     at = p.chapters[0]
   const other = project('别处', '第二部')

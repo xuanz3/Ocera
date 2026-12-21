@@ -97,7 +97,7 @@ async function test() {
     await page.locator('.library-page').waitFor()
     await page.keyboard.press('Escape')
     assert.equal((await indicator())[0], 'none')
-    console.log('通过　离线图标、尺寸、裁切范围、320–1440 px 页眉、主题切换、书架入口')
+    console.log('Offline icons, cropping, headers, themes and library navigation passed')
   } finally {
     await browser.close()
   }

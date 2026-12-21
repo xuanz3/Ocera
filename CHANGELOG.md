@@ -1,25 +1,25 @@
-# Ocera 更新记录
+# Ocera changelog
 
-## 0.9.0 · 账号、同步与恢复
+## 0.9.0 · Accounts, sync and recovery
 
-本版本面向个人写作和邀请测试。网页版可在本机或自己的服务器上运行。已有稿件请沿用原浏览器、用户配置和站点地址。
+This release supports individual writers and small invite-only groups. Keep the original browser profile and site address when upgrading an existing library.
 
-### 账号与设备
+### Accounts and devices
 
-- 新登录使用独立的设备凭据，支持查看登录设备、移除设备和退出当前会话。
-- 更换主密钥时先保存新密钥，再于十分钟内确认。注销账号需要重新验证主密钥，保留本机书架。
-- 对外托管要求配置 HTTPS 入口、邀请码、持久数据库和独立存储密钥。服务端可读取同步内容。
+- Each new sign-in receives a revocable device credential. Review active devices, remove a lost device or sign out of the current one.
+- Save a replacement sign-in key before confirming the rotation within ten minutes. Deleting an account requires the original credential and leaves local drafts in place.
+- External hosting requires HTTPS, an invitation, a persistent database and a separate storage key. The service can read synced content.
 
-### 稿件保护
+### Manuscript recovery
 
-- 同步按项目核对版本。多端同时修改时保留本机冲突副本。账号空间不足时尝试上传图片预览，原图留在本机。
-- 撤回项目后拒绝旧设备的迟到上传。其他设备下次成功同步时优先保留未上传的新稿。
-- 增加数据库备份、完整性检查、旧库转换与恢复命令。恢复到新文件时移除旧设备会话。
-- 修复 WebKit 在同源请求中丢失来源的问题。保留旧版网页地址和已有项目版本。
+- Sync compares project revisions. Concurrent edits preserve a private local copy. If storage is tight, the client can send image previews while keeping originals on the device.
+- Withdrawing a project blocks delayed uploads. Other devices preserve unsent changes when they next sync successfully.
+- New maintenance commands back up, verify, encrypt and restore databases. Restoring into a new file clears device sessions.
+- Fixed same-origin requests in WebKit and preserved earlier local entry points and project revisions.
 
-### 安装与升级
+### Installation and upgrades
 
-- **网页与账号服务**　下载 `Ocera-0.9.0-Web.zip`，用 Node.js 24 或以上版本运行 `node serve.mjs --hub --open`。源码压缩包需要先构建。
-- **升级**　备份普通项目及账号库。停止旧服务，使用原地址和数据库路径启动新服务。旧版登录建议先确认主密钥已妥善保管，再退出并重新登录以获取设备凭据。已有明文库启用加密前需离线转换。
-- **独立应用**　提供 macOS 通用包、Windows 与 Linux 双架构包、Android 测试包、iOS 模拟器包和未签名设备包。独立应用面向本机写作。macOS 为本机临时签名，Android 为测试签名，iOS 设备包需自行签名。
-- **校验**　下载 `SHA256SUMS.txt`，核对对应文件的 SHA-256 值。首次试用建议先用示例作品验证保存、关闭与重开。
+- **Web and account service.** Extract `Ocera-0.9.0-Web.zip` and run `node serve.mjs --hub --open` with Node.js 24 or later. Build source archives first.
+- **Upgrades.** Back up ordinary projects and the account database. Stop the old service and reuse the original address and database path. Confirm your sign-in key is safe before signing out and back in for a device credential. Convert existing plaintext databases offline before enabling encryption.
+- **Standalone apps.** The macOS universal build is ad hoc signed. Windows and Linux archives include x64 and ARM64 builds. Android uses a test signature. The iOS simulator build targets Apple silicon, and the device build requires your own signature. These apps save locally.
+- **Checksums.** Compare the SHA-256 digest of your download with the same filename in `SHA256SUMS.txt`. Try saving and reopening the sample before moving a manuscript.

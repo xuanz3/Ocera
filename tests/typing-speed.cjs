@@ -30,7 +30,7 @@ const graphemes = Array.from(
 const round = (x) => Math.round(x * 100) / 100
 function summarize(values) {
   const sorted = values.slice().sort((a, b) => a - b)
-  assert.ok(sorted.length > 0, '没有可用采样')
+  assert.ok(sorted.length > 0, 'No usable timing samples')
   const p = (q) => round(sorted[Math.ceil(sorted.length * q) - 1])
   return { count: values.length, p50: p(0.5), p95: p(0.95), max: p(1) }
 }
@@ -53,7 +53,7 @@ async function load(page) {
     title,
   )
   await page.evaluate(() => document.fonts.ready)
-  assert.equal((await body(page)) === original, true, '导入的原始文本不一致')
+  assert.equal((await body(page)) === original, true, 'Imported text differs from the original')
 }
 
 async function placeCursor(page) {
@@ -135,22 +135,22 @@ async function hold(page, count, ms) {
   await wait(800)
   const atRest = await body(page)
   const { down, up, frames, positions, begin, end } = await page.evaluate(() => window.readHold())
-  assert.equal(down.length, count, 'keydown 数量不正确')
-  assert.equal(up.length, 1, '未收到唯一的 keyup')
+  assert.equal(down.length, count, 'Unexpected keydown count')
+  assert.equal(up.length, 1, 'Expected exactly one keyup event')
   assert.equal(down[0].repeat, false)
   assert.ok(
     down.slice(1).every((e) => e.repeat),
-    '长按事件缺少 repeat 标记',
+    'Held keys must set the repeat flag',
   )
   assert.ok(
     [...down, ...up].every((e) => e.trusted),
-    '存在非浏览器产生的键盘事件',
+    'The browser reported untrusted keyboard events',
   )
   if (atRelease !== expected) {
     let index = 0
     while (index < expected.length && atRelease[index] === expected[index]) index++
     console.log(
-      '首个不一致位置',
+      'First mismatch',
       index,
       '预期/实际长度',
       expected.length,
@@ -161,15 +161,15 @@ async function hold(page, count, ms) {
       end,
     )
     console.log(
-      '预期',
+      'Expected',
       JSON.stringify(expected.slice(index - 18, index + 18)),
-      '实际',
+      'Received',
       JSON.stringify(atRelease.slice(index - 18, index + 18)),
     )
-    assert.fail('每次退格应删除一个字素或一个段落边界')
+    assert.fail('Each backspace should remove one grapheme or one paragraph break')
   }
-  assert.equal(atRest === atRelease, true, '松键后仍发生删除')
-  assert.ok(begin && end && positions.length, '无法测量光标位置')
+  assert.equal(atRest === atRelease, true, 'Deletion continued after key release')
+  assert.ok(begin && end && positions.length, 'Cannot measure the caret position')
   const samples = positions.map((p) => Math.min(p.top, p.bottom))
   const gaps = intervals(frames)
   const result = {
@@ -197,10 +197,10 @@ async function hold(page, count, ms) {
     result.metaZ = (await body(page)) === original
   }
   console.log(JSON.stringify(result))
-  assert.equal((await body(page)) === original, true, '一次撤销未能恢复完整原文')
-  assert.ok(result.minClearancePx >= 0, '长按过程中观察到光标移出可见区域')
-  assert.ok(end.top >= 50 && end.bottom >= 50, '停键后光标未回到距边缘至少 50 CSS px 的安全区')
-  assert.ok(begin.scroll > end.scroll, '向上退格跨行后滚动位置未跟随')
+  assert.equal((await body(page)) === original, true, 'One undo should restore the full text')
+  assert.ok(result.minClearancePx >= 0, 'The caret left the viewport during repeat input')
+  assert.ok(end.top >= 50 && end.bottom >= 50, 'The caret should settle at least 50 CSS pixels from the edge')
+  assert.ok(begin.scroll > end.scroll, 'Scrolling did not follow the caret across the previous line')
   return result
 }
 
@@ -242,7 +242,7 @@ async function main() {
       }),
     )
     console.log(
-      'Chrome 无头模式，Playwright 驱动受信任键盘重复事件，初始等待 270 ms。rAF 间距是从第二次 keydown 到松键后首帧的主线程回调间隔，每四帧采一次光标。脚本调度和布局采样均有开销，无法据此判定物理键盘重复频率、屏幕刷新率或实际绘制耗时。',
+      'Headless Chrome with repeated key events after a 270 ms delay. Frame intervals measure main thread callbacks, with caret sampling every fourth frame. These values exclude physical key repeat, display refresh and actual paint time.',
     )
     const results = []
     for (const [count, ms] of [
@@ -255,13 +255,13 @@ async function main() {
     await page.locator('.toast').filter({ hasText: '已保存到本机' }).waitFor()
     await page.reload()
     await page.locator('.ProseMirror').waitFor()
-    assert.equal((await body(page)) === original, true, '刷新后正文与原稿不一致')
+    assert.equal((await body(page)) === original, true, 'Reloaded text differs from the original')
     assert.deepEqual(errors, [])
     assert.ok(
       results.every((r) => r.ctrlZ),
-      '此环境未通过 Ctrl+Z，请查看各轮的 ctrlZ 和 metaZ 结果',
+      'Ctrl+Z failed in this environment. Check ctrlZ and metaZ for each run.',
     )
-    console.log('通过　三轮连续长按、松键、逐字撤销、重新加载后完整性校验')
+    console.log('Repeated deletion, key release, undo and reload integrity passed')
   } finally {
     await browser.close()
   }

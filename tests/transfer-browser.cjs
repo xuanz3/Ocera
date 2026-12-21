@@ -7,7 +7,7 @@ const target = new URL(process.env.OCERA_URL || process.argv[2] || 'http://127.0
 assert.ok(
   ['http:', 'https:'].includes(target.protocol) &&
     ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname),
-  '直连测试只访问本机服务',
+  'Direct transfer tests require a loopback server',
 )
 
 const title = '直连模拟稿-' + Date.now()
@@ -82,8 +82,11 @@ async function original(locator, file) {
     await image.decode()
     return image.getAttribute('src')
   })
-  assert.ok(data.startsWith('data:image/png;base64,'), '缺少内嵌原图')
-  assert.ok(file.buffer.equals(Buffer.from(data.split(',')[1], 'base64')), file.name + ' 的内容发生变化')
+  assert.ok(data.startsWith('data:image/png;base64,'), 'Missing embedded original image')
+  assert.ok(
+    file.buffer.equals(Buffer.from(data.split(',')[1], 'base64')),
+    file.name + ' has different contents',
+  )
 }
 
 async function files(page, privateExpected) {
@@ -147,7 +150,7 @@ async function verify(page, cover, avatar) {
     const text = await page
       .locator('.ProseMirror')
       .evaluate((editor) => Array.from(editor.children, (p) => p.textContent).join('\n'))
-    assert.equal(text, chapter.text, '第 ' + (i + 1) + ' 章正文不一致')
+    assert.equal(text, chapter.text, 'Text mismatch in chapter ' + (i + 1))
   }
   await entries.first().click()
   const body = await files(page, true)
@@ -178,7 +181,7 @@ async function pair(sender, receiver) {
   await button(outgoing, '建立直连').click()
   const a = await outgoing.locator('.ot-number').innerText()
   const b = await incoming.locator('.ot-number').innerText()
-  assert.ok(/^\d{6}$/.test(a) && a === b, '两端配对数字不一致')
+  assert.ok(/^\d{6}$/.test(a) && a === b, 'The devices displayed different pairing codes')
   assert.equal(await button(incoming, '打开接收的项目').count(), 0)
   await button(outgoing, '数字一致，发送').click()
   await Promise.all([
@@ -192,7 +195,7 @@ async function pair(sender, receiver) {
 async function reloadOffline(page) {
   await page.context().setOffline(true)
   const response = await page.reload()
-  assert.ok(response.fromServiceWorker(), '未使用离线缓存刷新')
+  assert.ok(response.fromServiceWorker(), 'Reload bypassed the offline cache')
   await page.locator('.ProseMirror').waitFor()
 }
 
@@ -204,7 +207,7 @@ async function removeOriginal(sender) {
   const confirm = dialog(sender, '删除本机项目')
   const remove = button(confirm, '永久删除本机项目')
   await confirm.locator('input').fill(world + '-错误')
-  assert.ok(await remove.isDisabled(), '名称不同应阻止删除')
+  assert.ok(await remove.isDisabled(), 'A name mismatch must block deletion')
   await confirm.locator('input').fill(world)
   await remove.click()
   await confirm.waitFor({ state: 'hidden' })
@@ -213,7 +216,7 @@ async function removeOriginal(sender) {
   const shelf = sender.locator('.library-page')
   await shelf.waitFor()
   assert.equal(await shelf.getByText(world, { exact: true }).count(), 0)
-  assert.ok((await shelf.locator('.shelf-item').count()) > 0, '误删了其余项目')
+  assert.ok((await shelf.locator('.shelf-item').count()) > 0, 'Another project was deleted')
 }
 
 async function run() {
@@ -224,11 +227,11 @@ async function run() {
     const avatar = await picture(sender, '头像', 128)
     await prepare(sender, cover, avatar)
     const sourceId = await verify(sender, cover, avatar)
-    console.log('通过　私密导入、封面与头像写入，项目禁止普通备份和文本导出')
+    console.log('Private projects kept covers and avatars and blocked backup and text exports')
     await pair(sender, receiver)
     const copyId = await verify(receiver, cover, avatar)
     assert.notEqual(copyId, sourceId)
-    console.log('通过　独立 Chrome 双端配对、直连分片传输及落盘确认，接收为新私密项目')
+    console.log('Direct chunked transfer created a private project in an isolated browser')
     for (const [page, id] of [
       [receiver, copyId],
       [sender, sourceId],
@@ -236,12 +239,12 @@ async function run() {
       await reloadOffline(page)
       assert.equal(await verify(page, cover, avatar), id)
     }
-    console.log('通过　两端离线刷新，原稿保留，逐章正文及封面、头像原始字节一致')
+    console.log('Both offline devices retained the text, cover and portraits byte for byte')
     await removeOriginal(sender)
     await reloadOffline(receiver)
     assert.equal(await verify(receiver, cover, avatar), copyId)
     assert.deepEqual(errors, [])
-    console.log('通过　发送端手动确认删除，接收端离线副本仍完整')
+    console.log('The receiver retained its offline copy after confirmed deletion on the sender')
   } finally {
     await Promise.all(processes.map((browser) => browser.close()))
   }

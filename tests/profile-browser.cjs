@@ -92,7 +92,7 @@ createRoot(document.getElementById('fixture')).render(<Host/>)
       ['短期目标', '第一次出海'],
     )
     assert.deepEqual(errors, [])
-    console.log('通过　窄屏三档切换、按内容搜索、按回车、定制分组、清空单项、折叠与外层表单保存')
+    console.log('Narrow profile editing, searching, custom groups and saving passed')
   } finally {
     await browser.close()
   }

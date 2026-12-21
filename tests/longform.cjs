@@ -8,7 +8,7 @@ const target = new URL(process.env.OCERA_URL || process.argv[2] || 'http://127.0
 assert.ok(
   ['http:', 'https:'].includes(target.protocol) &&
     ['localhost', '127.0.0.1', '[::1]'].includes(target.hostname),
-  '长篇测试只访问本机服务',
+  'Long manuscript tests require a loopback server',
 )
 
 const marker = '旧潮标'
@@ -82,8 +82,8 @@ async function chapter(page, n) {
     title: document.querySelector('input[aria-label="章节标题"]').value,
     text: Array.from(editor.children, (p) => p.textContent).join('\n'),
   }))
-  assert.equal(actual.title, expected.title, '第 ' + (n + 1) + ' 章标题不一致')
-  assert.equal(actual.text, expected.text, '第 ' + (n + 1) + ' 章正文不一致')
+  assert.equal(actual.title, expected.title, 'Title mismatch in chapter ' + (n + 1))
+  assert.equal(actual.text, expected.text, 'Text mismatch in chapter ' + (n + 1))
 }
 
 async function openPage(context, offline = false) {
@@ -91,7 +91,7 @@ async function openPage(context, offline = false) {
   const response = await page.goto(target.href)
   assert.equal(response.status(), 200)
   if (offline) {
-    assert.ok(response.fromServiceWorker(), '离线打开未命中 Service Worker')
+    assert.ok(response.fromServiceWorker(), 'The service worker did not handle the offline visit')
     assert.equal(await page.evaluate(() => navigator.onLine), false)
   }
   await page.locator('.ProseMirror').waitFor()
@@ -103,7 +103,7 @@ async function selectText(page, needle, reverse = false) {
   await page.locator('.ProseMirror').evaluate(
     (editor, { needle, reverse }) => {
       const p = Array.from(editor.children).find((p) => p.textContent.includes(needle))
-      if (!p) throw new Error('没有找到要选中的稿件内容')
+      if (!p) throw new Error('Could not locate the passage to select')
       p.scrollIntoView({ block: 'center', behavior: 'instant' })
       editor.focus({ preventScroll: true })
       const start = p.textContent.indexOf(needle)
@@ -113,7 +113,7 @@ async function selectText(page, needle, reverse = false) {
           if (offset <= walker.currentNode.length) return [walker.currentNode, offset]
           offset -= walker.currentNode.length
         }
-        throw new Error('选区超出段落')
+        throw new Error('Selection outside the paragraph')
       }
       const a = point(start),
         b = point(start + needle.length)
@@ -130,7 +130,7 @@ async function selectText(page, needle, reverse = false) {
     needle,
   )
   const top = await page.locator('.paper-scroll').evaluate((el) => el.scrollTop)
-  assert.ok(top > 100, '目标段需要位于屏幕下方，才能验证滚动位置')
+  assert.ok(top > 100, 'The target paragraph must be below the viewport to verify scroll restoration')
   return top
 }
 
@@ -139,7 +139,7 @@ async function checkPosition(page, top) {
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
   )
   const restored = await page.locator('.paper-scroll').evaluate((el) => el.scrollTop)
-  assert.ok(Math.abs(restored - top) <= 2, '滚动位置应为 ' + top + '，实际为 ' + restored)
+  assert.ok(Math.abs(restored - top) <= 2, 'Expected scroll position ' + top + ', received ' + restored)
   // Enter from the title invokes EditorView.focus(), which exposes the restored PM selection.
   await page.getByLabel('章节标题').evaluate((el) => el.focus({ preventScroll: true }))
   await page.keyboard.press('Enter')
@@ -152,8 +152,8 @@ async function checkPosition(page, top) {
     range.setEnd(sel.focusNode, sel.focusOffset)
     return { text: sel.toString(), backwards: range.collapsed && !sel.isCollapsed }
   })
-  assert.equal(selected.text, inserted, '恢复后的选区内容不一致')
-  assert.ok(selected.backwards, '反向选区的方向未保留')
+  assert.equal(selected.text, inserted, 'Restored selection contains different text')
+  assert.ok(selected.backwards, 'The backward selection lost its direction')
 }
 
 async function editWithIme(page, cdp) {
@@ -249,7 +249,11 @@ async function run() {
       await chapter(page, index)
     }
     console.log(
-      '通过　手机尺寸导入 UTF-8 文本，' + chapters.length + ' 章，正文 ' + count + ' 字，离线重开及章节切换',
+      'Mobile UTF-8 import passed with ' +
+        chapters.length +
+        ' chapters, ' +
+        count +
+        ' characters, offline reload and chapter switching',
     )
 
     const cdp = await mobile.newCDPSession(page)
@@ -260,17 +264,17 @@ async function run() {
     assert.equal(
       await restored.evaluate(() => localStorage.getItem('test:longform:hidden')),
       '1',
-      '未观察到页面隐藏事件',
+      'No page hide event detected',
     )
     await chapter(restored, 0)
     await checkPosition(restored, top)
-    console.log('通过　离线改标题及中日韩输入法组合输入，切后台并关闭标签后恢复正文、反向选区和滚动位置')
+    console.log('Offline CJK composition and background recovery preserved selections and scrolling')
 
     const backup = await download(restored)
     const snapshot = JSON.parse(backup.buffer.toString('utf8')).project
     assert.equal(snapshot.chapters.length, chapters.length)
     for (const [i, { title, text }] of snapshot.chapters.entries()) {
-      assert.deepEqual({ title, text }, chapters[i], '备份中的第 ' + (i + 1) + ' 章与原稿不符')
+      assert.deepEqual({ title, text }, chapters[i], 'Backup differs from the original in chapter ' + (i + 1))
     }
     await mobile.close()
 
@@ -288,8 +292,8 @@ async function run() {
     await chapter(fresh, 0)
     await checkPosition(fresh, deskTop)
     await desktop.close()
-    assert.deepEqual(errors, [], '浏览器出现未处理错误')
-    console.log('通过　下载并在独立桌面环境恢复 .ocera，逐章核对标题与正文，返回首章后选区及滚动位置一致')
+    assert.deepEqual(errors, [], 'Unhandled browser error')
+    console.log('Desktop import restored every chapter, selection and scroll position')
   } finally {
     await browser.close()
   }

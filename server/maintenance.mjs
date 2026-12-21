@@ -18,20 +18,20 @@ function inspect(db, key) {
     db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok' ||
     db.prepare('PRAGMA foreign_key_check').get()
   )
-    throw Error('数据库一致性检查失败')
+    throw Error('Database integrity check failed')
   const codec = recordStore(db, key, { verifyOnly: true })
   let accounts = 0,
     projects = 0,
     withdrawn = 0
   for (const row of db.prepare('SELECT id,profile FROM account').iterate()) {
     const profile = JSON.parse(codec.open(profileRef(row.id), row.profile))
-    if (profile.id !== row.id) throw Error('账号资料不匹配')
+    if (profile.id !== row.id) throw Error('Account profile mismatch')
     accounts++
   }
   for (const row of db
     .prepare('SELECT v.*,a.id AS userId FROM vault v LEFT JOIN account a ON v.owner=a.id')
     .iterate()) {
-    if (!row.userId || row.rev < 1 || (row.body === null && row.bytes !== 0)) throw Error('副本索引错误')
+    if (!row.userId || row.rev < 1 || (row.body === null && row.bytes !== 0)) throw Error('Invalid sync index')
     if (row.body === null) {
       withdrawn++
       continue
@@ -39,7 +39,7 @@ function inspect(db, key) {
     const json = codec.open(projectRef(row.owner, row.id, row.rev), row.body)
     const project = validateProject(JSON.parse(json))
     if (project.id !== row.id || project.private || Buffer.byteLength(json) !== row.bytes)
-      throw Error('副本内容不匹配')
+      throw Error('Synced content mismatch')
     projects++
   }
   return { accounts, projects, withdrawn }
@@ -47,7 +47,7 @@ function inspect(db, key) {
 
 function sourceDatabase(source) {
   outsideWebRoot(source)
-  if (!statSync(source).isFile()) throw Error('需要已有的数据库文件')
+  if (!statSync(source).isFile()) throw Error('An existing database file is required')
   return new DatabaseSync(source, { readOnly: true })
 }
 
@@ -62,17 +62,17 @@ export function verify(source, key) {
 }
 
 export async function copyDatabase(operation, source, target, key) {
-  if (!['backup', 'restore', 'encrypt'].includes(operation)) throw Error('不支持的操作')
-  if (operation === 'encrypt' && !key) throw Error('需要 OCERA_KEY_FILE')
+  if (!['backup', 'restore', 'encrypt'].includes(operation)) throw Error('Unsupported operation')
+  if (operation === 'encrypt' && !key) throw Error('OCERA_KEY_FILE is required')
   outsideWebRoot(target)
-  if (existsSync(target)) throw Error('目标文件已存在')
+  if (existsSync(target)) throw Error('The destination file already exists')
   const folder = mkdtempSync(join(dirname(target), '.ocera-'))
   const temp = join(folder, 'copy.sqlite')
   try {
     const origin = sourceDatabase(source)
     try {
       if (!origin.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='account'").get())
-        throw Error('不是账号数据库')
+        throw Error('Expected an Ocera account database')
       origin.prepare('VACUUM INTO ?').run(temp)
     } finally {
       origin.close()
@@ -104,7 +104,7 @@ async function main() {
   const key = readKey(process.env.OCERA_KEY_FILE)
   if (operation === 'verify' && source && !target) return verify(source, key)
   if (source && target) return copyDatabase(operation, source, target, key)
-  throw Error('用法: npm run db -- keygen <file> | verify <db> | backup|restore|encrypt <source> <new-file>')
+  throw Error('Usage: npm run db -- keygen <file> | verify <db> | backup|restore|encrypt <source> <new-file>')
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
