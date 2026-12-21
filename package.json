@@ -12,7 +12,7 @@
     "test:planet": "node tests/planet-input.cjs",
     "test:space": "node tests/studio-space.cjs && node tests/locales.cjs",
     "test:browser": "node --test tests/storage-browser.cjs && node tests/workflow.cjs && node tests/longform.cjs && node tests/recovery.cjs && node tests/transfer-browser.cjs",
-    "format": "prettier --write src tests *.mjs vite.config.ts *.cjs",
+    "format": "prettier --write src server tests *.mjs vite.config.ts *.cjs",
     "test:motion": "node tests/motion.cjs",
     "test:latency": "node tests/latency.cjs",
     "test:studio": "node tests/studio.cjs && node tests/composition.cjs",
@@ -23,7 +23,9 @@
     "test:adaptation": "node tests/adaptation.cjs",
     "render:brand": "node render-brand.cjs",
     "typecheck": "tsc --noEmit",
-    "check:format": "prettier --check src tests *.mjs vite.config.ts *.cjs"
+    "check:format": "prettier --check src server tests *.mjs vite.config.ts *.cjs",
+    "db": "node server/maintenance.mjs",
+    "test:server": "node --test tests/accounts.test.mjs tests/hub.test.mjs tests/maintenance.test.mjs tests/http.test.mjs"
   },
   "dependencies": {
     "lucide-react": "1.28.0",
