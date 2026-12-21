@@ -1,0 +1,148 @@
+.pf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+}
+.pf button {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0;
+  min-height: 30px;
+  color: inherit;
+}
+.pf button:hover,
+.pf button[aria-expanded='true'],
+.pf .pf-link {
+  color: var(--accent);
+}
+.pf small,
+.pf-empty {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.pf .pf-heading,
+.pf .pf-group > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+}
+.pf-heading strong {
+  font-size: 14px;
+}
+.pf .pf-heading small,
+.pf-group > button small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.pf .pf-edit {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pf .pf-edit textarea {
+  font-size: 14px;
+  min-height: 88px;
+}
+.pf .pf-edit .secondary {
+  color: var(--accent);
+  min-height: 36px;
+}
+.pf-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+}
+.pf-tabs button {
+  color: var(--muted);
+  border-radius: 8px;
+}
+.pf-tabs [aria-pressed='true'] {
+  background: var(--panel);
+  box-shadow: 0 1px 3px #112e3017;
+  color: var(--ink);
+  font-weight: 600;
+}
+.pf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-row > button {
+  flex: none;
+}
+.pf-search {
+  flex: 1;
+}
+.pf-list {
+  overflow: auto;
+  max-height: min(32dvh, 320px);
+  padding: 1px 3px 3px 1px;
+}
+.pf-group + .pf-group {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  margin-top: 4px;
+}
+.pf-group > small {
+  display: block;
+  padding: 4px 1px 6px;
+}
+.pf-group .pf-items {
+  padding: 4px 0 7px;
+}
+.pf-items {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pf .pf-option,
+.pf .pf-value {
+  border-radius: 9px;
+  padding: 5px 9px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.pf .pf-option:hover,
+.pf .pf-value {
+  border-color: transparent;
+  color: var(--accent);
+  background: var(--tint);
+}
+.pf .pf-value {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+  gap: 6px;
+}
+.pf .pf-value span {
+  max-width: 8em;
+}
+.pf .pf-value small {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: right;
+}
+.pf .pf-empty .pf-link {
+  padding-left: 6px;
+}
+@media (pointer: coarse) {
+  .pf button {
+    min-height: 36px;
+  }
+  .pf .pf-edit textarea,
+  .pf .pf-edit input,
+  .pf .pf-edit select {
+    font-size: 16px;
+  }
+}
