@@ -1,0 +1,102 @@
+.app .right-tabs.rail-tabs {
+  padding-inline: 16px 9px;
+  gap: 2px;
+}
+.app .right-tabs.rail-tabs > button:not(.icon) {
+  margin-right: 10px;
+  font-size: 13px;
+}
+.app .right-tabs.rail-tabs > button:nth-last-child(3) {
+  margin-right: 0;
+}
+.chapter-view {
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.chapter-view :is(h3, label) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.45;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.chapter-view select {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  height: 36px;
+  width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  padding-left: 11px;
+  color: var(--ink);
+}
+.cv-modes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--well);
+  padding: 3px;
+  border-radius: 10px;
+  margin-top: 9px;
+}
+.cv-modes button {
+  flex: 1;
+  font-size: 12px;
+  border-radius: 7px;
+  color: var(--muted);
+  padding: 4px;
+}
+.cv-modes button[aria-pressed='true'] {
+  background: var(--raised);
+  box-shadow: var(--lift);
+  color: var(--accent);
+  font-weight: 600;
+}
+.cv-fact + .cv-fact {
+  margin-top: 10px;
+}
+.cv-fact > div,
+.cv-event {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cv-fact > div {
+  flex-wrap: wrap;
+}
+.chapter-view :is(small, p),
+.cv-fact span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cv-fact strong,
+.cv-more {
+  color: var(--accent);
+}
+.cv-event {
+  width: 100%;
+  text-align: left;
+  min-height: 36px;
+  border-radius: 7px;
+  padding: 4px 6px;
+  margin-left: -6px;
+}
+.cv-event span {
+  flex: 1;
+  min-width: 0;
+}
+.cv-event:hover {
+  background: var(--hover);
+}
+.cv-more {
+  margin-top: 12px;
+}
+@media (pointer: coarse) {
+  .chapter-view select {
+    font-size: 16px;
+  }
+}
