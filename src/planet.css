@@ -1,0 +1,498 @@
+.app .sp-main.map-pane {
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.planet {
+  position: absolute;
+  inset: 0;
+  background: #bbd5df;
+  isolation: isolate;
+  overflow: hidden;
+  font-size: 13px;
+  --rim: 18px;
+  --fog: color-mix(in srgb, var(--raised) 94%, transparent);
+}
+.planet.is-full {
+  position: fixed;
+  z-index: 500;
+  top: env(safe-area-inset-top);
+  bottom: env(safe-area-inset-bottom);
+}
+.planet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.planet canvas:active {
+  cursor: grabbing;
+}
+.planet canvas.drawing {
+  cursor: crosshair;
+}
+.planet .glass {
+  background: var(--fog);
+  border: 1px solid color-mix(in srgb, var(--raised) 50%, var(--line));
+  box-shadow:
+    0 2px 4px #122e3c0a,
+    0 6px 24px #162e3b12,
+    0 0 0 0.5px #20354616;
+  border-radius: 14px;
+}
+.planet :is(.map-bar, .map-foot, .map-card, .map-empty, .map-zoom) {
+  position: absolute;
+}
+.map-bar,
+.map-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  left: var(--rim);
+  right: var(--rim);
+  pointer-events: none;
+}
+.map-bar > *,
+.map-foot > * {
+  pointer-events: auto;
+}
+.map-bar {
+  top: var(--rim);
+  justify-content: space-between;
+}
+.map-foot {
+  bottom: var(--rim);
+  justify-content: center;
+}
+.planet .map-name,
+.map-actions,
+.map-levels,
+.map-zoom,
+.map-row,
+.map-options,
+.map-head,
+.map-measure {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.planet .map-name {
+  padding: 0 13px;
+  height: 43px;
+  color: var(--quiet-ink);
+  gap: 10px;
+  min-width: 0;
+  max-width: min(275px, 30vw);
+  flex: 1;
+}
+.planet .map-name b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 560;
+}
+.map-name svg {
+  flex: none;
+}
+.globe-ico {
+  margin-left: auto;
+  display: flex;
+  color: var(--accent);
+}
+.map-actions,
+.map-levels,
+.map-zoom,
+.map-options {
+  padding: 4px;
+}
+.planet button:not(.glass) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 33px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 510;
+  transition:
+    background var(--fast),
+    color var(--fast);
+  white-space: nowrap;
+}
+.planet :is(button.icon, .map-zoom button) {
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  color: var(--quiet-ink);
+  font-size: 11px;
+}
+.planet button:hover:not(:disabled, .map-draw, .primary) {
+  background: var(--hover);
+  color: var(--ink);
+}
+.planet button:is([aria-pressed='true'], .on) {
+  background: var(--tint);
+  color: var(--accent);
+}
+.planet .map-draw {
+  background: var(--accent);
+  color: var(--paper);
+  margin-left: 3px;
+}
+.planet button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.map-actions i,
+.map-zoom i {
+  background: var(--line);
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  flex: none;
+}
+.map-zoom {
+  flex-direction: column;
+  right: var(--rim);
+  bottom: var(--rim);
+}
+.map-zoom i {
+  height: 1px;
+  width: 20px;
+  margin: 3px 0;
+}
+.map-zoom button:first-child svg {
+  color: var(--accent);
+}
+.planet .map-measure {
+  gap: 10px;
+  position: absolute;
+  left: 0;
+  padding: 7px 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 560;
+  border-radius: 9px;
+}
+.map-measure span {
+  display: block;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-top: none;
+}
+.map-card {
+  right: var(--rim);
+  top: calc(var(--rim) + 56px);
+  width: min(300px, calc(100% - 2 * var(--rim)));
+  max-height: calc(100% - 2 * var(--rim) - 115px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: panel-in 0.18s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+.map-card ~ * {
+  pointer-events: none;
+}
+.planet:has(.map-card) .map-zoom {
+  right: auto;
+  left: var(--rim);
+  bottom: calc(var(--rim) + 54px);
+}
+.map-head {
+  justify-content: space-between;
+  padding: 9px 10px 9px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.map-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  overscroll-behavior: contain;
+  overflow: auto;
+  min-height: 0;
+}
+.map-body > * {
+  flex-shrink: 0;
+}
+.map-body h4,
+.sp-main .map-body p,
+.map-empty p {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin: 0;
+}
+.map-body h4 {
+  font-weight: 550;
+}
+.map-body label:not(.check):has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 8px;
+}
+.map-body label:has(input[type='checkbox']) input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.map-body .map-row {
+  gap: 6px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.planet .map-body .map-row button:not(.icon) {
+  background: var(--panel);
+}
+.planet .map-body .map-row button.primary,
+.planet button.primary {
+  background: var(--accent);
+  color: var(--paper);
+}
+.map-body .map-row button.primary {
+  flex: 1;
+}
+.planet .map-body .map-row.sticky {
+  position: sticky;
+  bottom: -16px;
+  padding: 10px 0 14px;
+  margin: 0 0 -16px;
+  background: var(--raised);
+  box-shadow: 0 -1px var(--line);
+}
+.map-palette {
+  margin-top: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.planet .map-palette button {
+  background: var(--panel);
+  padding: 10px 2px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  white-space: normal;
+  text-align: center;
+}
+.map-palette svg {
+  color: var(--accent);
+}
+.map-options {
+  background: var(--panel);
+  border-radius: 11px;
+}
+.map-options button {
+  flex: 1;
+}
+.map-list {
+  display: grid;
+  gap: 2px;
+}
+.planet .map-list button {
+  justify-content: space-between;
+  padding: 8px 4px;
+  min-width: 0;
+}
+.map-list button svg {
+  color: var(--muted);
+  flex: none;
+}
+.map-list button span {
+  flex: 1;
+}
+.map-list button small {
+  color: var(--muted);
+}
+.planet button.link {
+  color: var(--accent);
+  justify-content: flex-start;
+  padding-left: 2px;
+}
+.map-empty {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(312px, 75%);
+  text-align: center;
+  padding: 23px;
+}
+.map-empty > svg {
+  color: var(--accent);
+}
+.map-empty strong {
+  display: block;
+  font-size: 18px;
+  margin: 8px 0;
+}
+.map-empty p {
+  margin-bottom: 16px;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 1100px) {
+  .map-measure span {
+    max-width: 60px;
+  }
+  .map-levels button {
+    padding-inline: 8px !important;
+  }
+}
+@media (max-width: 710px), (max-height: 540px) {
+  .planet {
+    --rim: 9px;
+  }
+  .planet .map-measure {
+    bottom: 52px;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .map-zoom {
+    bottom: calc(55px + var(--rim));
+  }
+  .planet .map-name {
+    height: 41px;
+    max-width: 180px;
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .planet .map-name .globe-ico {
+    display: none;
+  }
+  .planet .map-actions {
+    gap: 0;
+  }
+  .map-bar {
+    gap: 5px;
+  }
+  .planet .map-levels {
+    max-width: 100%;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .planet .map-levels button {
+    font-size: 12px;
+  }
+  .planet:has(.map-card) .map-zoom {
+    display: none;
+  }
+  .planet .map-card {
+    max-height: calc(100% - 73px);
+    top: 60px;
+  }
+  .planet .map-card.edit {
+    bottom: 10px;
+    top: auto;
+    left: 9px;
+    width: auto;
+    max-height: 42%;
+  }
+  .planet:has(.map-card) .map-foot {
+    display: none;
+  }
+  .map-card.edit .map-head {
+    padding: 3px 10px 3px 14px;
+  }
+  .map-card.edit .map-body {
+    padding: 10px 13px;
+    gap: 10px;
+  }
+  .map-card.edit .map-row.sticky {
+    bottom: -11px;
+    padding: 7px 0 10px;
+  }
+  .map-card.edit .map-body > p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 560px) {
+  .planet .map-actions button:nth-child(-n + 2),
+  .map-actions i {
+    display: none;
+  }
+  .planet .map-name b {
+    font-size: 12px;
+  }
+  .map-empty {
+    left: 46%;
+    padding: 15px;
+  }
+  .planet .map-actions button.map-draw {
+    padding: 6px;
+  }
+  .planet .map-actions button.map-draw svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet .map-card {
+    animation: none;
+  }
+}
+
+.app .planet .map-draw:is(:hover, :focus-visible, :active) {
+  color: var(--paper);
+  background: var(--accent);
+}
+.mobile-map-history {
+  display: none;
+}
+@media (max-width: 560px) {
+  .mobile-map-history {
+    display: flex;
+    gap: 8px;
+  }
+  .planet .mobile-map-history button {
+    flex: 1;
+    background: var(--panel);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .planet .map-card.edit {
+    left: auto;
+    right: 9px;
+    width: min(43%, 320px);
+    top: 59px;
+    max-height: calc(100% - 67px);
+  }
+  .map-zoom {
+    display: none;
+  }
+  .map-foot .map-measure {
+    bottom: 4px;
+  }
+  .planet .map-levels {
+    transform: scale(0.9);
+  }
+}
+.planet .map-body label:has(output) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.planet .map-body label output {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.planet .map-body label input[type='range'] {
+  grid-column: 1/-1;
+  min-height: 22px;
+}
+.app .space-body:has(.planet) .sp-toast {
+  bottom: auto;
+  top: 74px;
+  pointer-events: none;
+}
