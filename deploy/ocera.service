@@ -1,0 +1,27 @@
+[Unit]
+Description=Ocera writing workspace
+After=network.target
+
+[Service]
+Type=simple
+User=ocera
+Group=ocera
+WorkingDirectory=/opt/ocera
+EnvironmentFile=/etc/ocera/runtime.env
+ExecStart=/usr/bin/node /opt/ocera/serve.mjs --hub
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=25
+StateDirectory=ocera
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictSUIDSGID=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+
+[Install]
+WantedBy=multi-user.target
