@@ -1,0 +1,249 @@
+.st-content,
+.st-card,
+.st-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.st-content button,
+.st-pace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.st-pace {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+.st-pace:hover {
+  background: var(--hover);
+  color: var(--accent);
+}
+.st-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.st-tabs button {
+  padding: 8px 4px;
+  color: var(--muted);
+  flex: 1;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.st-tabs button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #17352b16;
+  font-weight: 600;
+}
+.st-card {
+  background: var(--panel);
+  padding: 17px 19px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  gap: 13px;
+}
+.st-line,
+.st-actions,
+.st-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st-line label {
+  flex: 1;
+  min-width: 0;
+}
+.st-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.st-content .st-link,
+.st-own {
+  color: var(--accent);
+  font-weight: 500;
+}
+.st-link {
+  font-size: 13px;
+  min-height: 26px;
+  justify-self: start;
+}
+.st-line b svg {
+  vertical-align: -3px;
+}
+.st-content .st-big {
+  font-size: 26px;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.st-meter {
+  height: 6px;
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+}
+.st-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.st-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+}
+.st-metrics > div + div {
+  border-left: 1px solid var(--line);
+}
+.st-metrics strong {
+  font-size: 17px;
+  font-weight: 600;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.st-metrics small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.st-period b {
+  font-weight: 500;
+  font-size: 14px;
+}
+.st-period button {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.st-period button:hover {
+  background: var(--tint);
+}
+.st-content button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.st-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.st-calendar small {
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.st-calendar button {
+  border-radius: 6px;
+  padding: 0;
+  min-width: 0;
+  background: var(--panel);
+  font-size: 12px;
+  height: 31px;
+}
+.st-calendar button[aria-pressed='true'],
+.st-calendar button:enabled:hover {
+  outline: 1px solid var(--accent);
+}
+.st-calendar button.is-today {
+  box-shadow: inset 0 -2px var(--accent);
+  font-weight: 700;
+}
+.st-calendar.st-bars {
+  height: 140px;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+.st-bars button {
+  height: 100%;
+  position: relative;
+  align-items: end;
+  background: var(--panel);
+  border-radius: 3px 3px 0 0;
+}
+.st-bars span {
+  position: absolute;
+  top: calc(100% + 4px);
+  font-size: 11px;
+}
+.st-bars i {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+.st-content .st-muted,
+.st-help,
+.st-help p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+.st-help summary {
+  cursor: pointer;
+}
+.st-code textarea {
+  font: 13px/1.5 monospace;
+  resize: none;
+  overflow-wrap: anywhere;
+}
+.st-code button {
+  justify-self: end;
+}
+.st-code {
+  gap: 8px;
+}
+.st-content [role='alert'] {
+  color: var(--warm);
+}
+@media (max-width: 600px) {
+  .st-pace {
+    position: relative;
+    width: 28px;
+  }
+  .st-pace span {
+    display: none;
+  }
+  .st-card {
+    padding: 12px;
+  }
+  .st-content {
+    gap: 12px;
+  }
+  .st-metrics strong {
+    font-size: 14px;
+  }
+  .st-content .st-big {
+    font-size: 21px;
+  }
+  .st-tabs button {
+    font-size: 12px;
+  }
+  .st-period b {
+    font-size: 12px;
+  }
+  .st-actions .primary,
+  .st-actions .secondary {
+    padding-inline: 10px;
+  }
+}
