@@ -86,3 +86,46 @@ test('reject incomplete public settings and invalid numeric options', () => {
   assert.equal(config.options.quota, 32 * 1024 * 1024)
   assert.equal(config.local.hostname, '127.0.0.1')
 })
+
+test('competing devices cannot overwrite the accepted draft or revive a withdrawn revision', async (t) => {
+  const send = await fixture(t)
+  const { body: owner } = await send({ action: 'register', name: 'writer' })
+  const devices = await Promise.all(
+    ['laptop', 'phone'].map(async (label) => {
+      const session = await send({ action: 'connect', label }, owner.token)
+      assert.equal(session.status, 200)
+      return session.body.token
+    }),
+  )
+  const draft = project('harbour', 'letters')
+  const id = draft.id
+  const push = (token, base, project) => send({ action: 'push', id, project, base }, token)
+  assert.equal((await push(devices[0], 0, draft)).body.rev, 1)
+
+  // Use distinct snapshots above the anonymous request limit so both uploads require authentication.
+  const edits = devices.map((_, i) => {
+    const copy = structuredClone(draft)
+    copy.chapters[0].text = String(i) + '雾港'.repeat(4000)
+    return copy
+  })
+  const results = await Promise.all(devices.map((token, i) => push(token, 1, edits[i])))
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409])
+  const winner = results.findIndex((r) => r.status === 200)
+  const other = 1 - winner
+  assert.equal(results[other].body.code, 'revision_conflict')
+  const pull = () => send({ action: 'pull', id }, devices[other])
+  assert.deepEqual((await pull()).body, { rev: 2, project: edits[winner] })
+
+  const revoke = () => send({ action: 'revoke', id }, devices[winner])
+  const [late, withdrawn] = await Promise.all([push(devices[other], 2, edits[other]), revoke()])
+  // Both interleavings are valid. The final state must be the same in either case.
+  assert.ok([200, 410].includes(late.status))
+  assert.equal(withdrawn.status, 200)
+  const rev = late.status === 200 ? 4 : 3
+  assert.equal(withdrawn.body.rev, rev)
+  assert.equal((await revoke()).body.rev, rev)
+  assert.equal((await pull()).status, 410)
+  assert.equal((await push(devices[other], rev, draft)).status, 410)
+  const index = await send({ action: 'index' }, devices[other])
+  assert.deepEqual(index.body.files, [{ id, bytes: 0, rev, gone: 1 }])
+})
