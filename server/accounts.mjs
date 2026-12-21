@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer'
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { requireAccount, requireInput, text } from './errors.mjs'
 import { profileRef } from './records.mjs'
@@ -10,9 +11,14 @@ const equal = (input, hash) =>
   timingSafeEqual(Buffer.from(digest(input)), Buffer.from(hash))
 const day = 86400000
 
-export function accounts(db, codec, { maxAccounts = 200, joinCode = '', now = Date.now }) {
+export function accounts(db, codec, { maxAccounts = 200, joinCode = '', creatorCode = '', now = Date.now }) {
   const sql = (statement) => db.prepare(statement)
+  const granted = (input) => !!creatorCode && equal(input, digest(creatorCode))
+  const save = (id, profile) =>
+    sql('UPDATE account SET profile=? WHERE id=?').run(codec.seal(profileRef(id), JSON.stringify(profile)), id)
   function register(data) {
+    const creator = granted(data.invite)
+    if (!joinCode && data.invite) requireInput(creator, '邀请码无效', 'invalid_invite', 403)
     requireInput(!joinCode || equal(data.invite, digest(joinCode)), '邀请码无效', 'invite_required', 403)
     requireInput(
       sql('SELECT count(*) AS n FROM account').get().n < maxAccounts,
@@ -25,7 +31,7 @@ export function accounts(db, codec, { maxAccounts = 200, joinCode = '', now = Da
     sql('INSERT INTO account(id,secret,profile) VALUES(?,?,?)').run(
       me.id,
       digest(token),
-      codec.seal(profileRef(me.id), JSON.stringify(me)),
+      codec.seal(profileRef(me.id), JSON.stringify({ ...me, created: now(), creator })),
     )
     return { token, me }
   }
@@ -39,19 +45,35 @@ export function accounts(db, codec, { maxAccounts = 200, joinCode = '', now = Da
         JOIN account a ON a.id=d.owner WHERE d.digest=? AND d.expires>?`).get(hash, now())
     requireAccount(row)
     const profile = JSON.parse(codec.open(profileRef(row.id), row.profile))
-    return { id: row.id, device: row.device, hash: row.secret, me: { id: row.id, name: profile.name } }
+    // Only server-issued fields confer benefits. Legacy profiles have no membership.
+    const author = {
+      creator: profile.creator === true,
+      created: Number.isSafeInteger(profile.created) ? profile.created : null,
+      color: profile.color ?? 'tide',
+      bio: profile.bio ?? '',
+    }
+    return { author, id: row.id, device: row.device, hash: row.secret, me: { id: row.id, name: profile.name } }
   }
 
   function manage(user, data) {
-    const { id, me, hash, device } = user
+    const { id, me, hash, device, author } = user
     const timestamp = now()
     switch (data.action) {
       case 'state':
         return { me }
       case 'profile':
         me.name = text(data.name, 36)
-        sql('UPDATE account SET profile=? WHERE id=?').run(codec.seal(profileRef(id), JSON.stringify(me)), id)
+        if (data.bio !== undefined) author.bio = data.bio === '' ? '' : text(data.bio, 96)
+        if (data.color !== undefined) {
+          requireInput(['tide', 'sky', 'coral', 'iris', 'ink'].includes(data.color))
+          author.color = data.color
+        }
+        save(id, { ...me, ...author })
         return { me }
+      case 'redeem':
+        requireInput(granted(data.invite), '邀请码无效', 'invalid_invite', 403)
+        if (!author.creator) save(id, { ...me, ...author, creator: true })
+        return { ok: true }
       case 'connect': {
         requireAccount(!device)
         const label = text(data.label, 64)
@@ -116,6 +138,7 @@ export function accounts(db, codec, { maxAccounts = 200, joinCode = '', now = Da
       case 'deleteAccount':
         requireAccount(equal(data.master, hash))
         requireInput(data.confirm === id, '账号确认不匹配')
+        db.removeChunks?.(id)
         // The legacy vault has no foreign key. Remove its rows within this transaction.
         sql('DELETE FROM vault WHERE owner=?').run(id)
         sql('DELETE FROM account WHERE id=?').run(id)

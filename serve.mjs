@@ -8,6 +8,14 @@ import { fileURLToPath } from 'node:url'
 import { mkdir } from 'node:fs/promises'
 import { settings } from './server/config.mjs'
 
+// Local launchers can load private settings without putting them in the web bundle.
+if (process.env.OCERA_DB !== ':memory:') {
+  try {
+    process.loadEnvFile(new URL('./.env.local', import.meta.url))
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+}
 const { local, site: home, launch, port, database, hub: enabled, options } = settings()
 const root = fileURLToPath(new URL('./dist/', import.meta.url))
 const marker = 'Ocera-local-v1'
@@ -29,6 +37,9 @@ const mime = {
   '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.apk': 'application/vnd.android.package-archive',
+  '.zip': 'application/zip',
+  '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -114,8 +125,9 @@ const server = createServer(async (req, res) => {
       return res.writeHead(400).end()
     }
     // Keep previously shared deep links on the same browser origin and library.
-    const entry = path === '/' || path === '/0.8.1.html'
-    const file = await realpath(join(root, entry ? 'index.html' : path))
+    const entry = path === '/' || path === '/0.8.1.html' || path === '/0.9.0.html'
+    const target = path === '/download' || path === '/download/' ? '/download/index.html' : path
+    const file = await realpath(join(root, entry ? 'index.html' : target))
     const rel = relative(await realpath(root), file)
     if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) return res.writeHead(403).end()
     const info = await stat(file)

@@ -47,6 +47,395 @@
   align-items: flex-start;
   gap: 6px;
 }
-.app .sp-panel.account:has(.account-access[open]) .sp-two > section:first-child {
-  position: static;
+
+.app .sp-main .sp-panel.account {
+  max-width: 1000px;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+.app .sp-main.page-cloud {
+  container-type: inline-size;
+}
+.app .sp-main .sp-panel.account.guest {
+  max-width: 890px;
+  margin-block: clamp(0px, calc(24vh - 145px), 90px) 0;
+}
+.account-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(350px, 1fr);
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 46px #0f403509;
+}
+.author-scene {
+  display: flex;
+  align-items: end;
+  min-height: 100%;
+  background:
+    linear-gradient(to top, #062e32f5, #0d30357a 35%, transparent 65%),
+    url('/images/lighthouse.webp') 79% center / cover;
+  color: white;
+  padding: clamp(24px, 4cqw, 40px);
+}
+.account .author-scene h2 {
+  font: 600 clamp(23px, 3.5cqw, 32px) / 1.4 var(--serif);
+  text-wrap: balance;
+}
+.author-scene p {
+  color: #e4f3ef;
+  max-width: 34ch;
+  line-height: 1.8;
+  margin: 10px 0 2px;
+  font-size: 14px;
+}
+.account .join-form {
+  min-width: 0;
+  padding: clamp(28px, 4.7cqw, 48px);
+  gap: 17px;
+  align-self: center;
+}
+.app .join-form h2,
+.app .author-heading h2,
+.app .sp-secret h2 {
+  font-size: clamp(22px, 3.2cqw, 28px);
+  letter-spacing: -0.035em;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.account .join-form label,
+.account .edit-author label,
+.account .redeem label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 13px;
+}
+.account .join-form > small,
+.app .sp-main .account small.invitation-hint,
+.account .creator-note,
+.author-id,
+.author-id button,
+.author-title > div,
+.account .founder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.account .join-form > small {
+  align-items: start;
+  font-weight: 400;
+}
+.account .join-form > small svg {
+  margin-top: 2px;
+}
+.app .account .join-form label input,
+.app .account .sp-secret input,
+.app .edit-author input:not([type='radio']),
+.app .account .redeem input {
+  width: 100%;
+  height: 42px;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.account .join-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 3px;
+  background: var(--well);
+  border-radius: 11px;
+}
+.app .account .join-switch button {
+  text-align: center;
+  padding: 7px 5px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--quiet-ink);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.app .account .join-switch button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #173d3521;
+}
+.app .sp-main .account small.invitation-hint {
+  font-weight: 450;
+  color: var(--accent);
+}
+.account .key-copy {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-width: 0;
+}
+.app .account .key-copy input[name='key'],
+.app .account .sp-secret input[readonly] {
+  padding-inline-end: 44px;
+}
+.key-copy .icon {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  translate: 0 -50%;
+}
+.app .account :is(.primary, .secondary, .danger) {
+  justify-content: center;
+  min-height: 37px;
+  padding: 8px 14px;
+  gap: 7px;
+  font-weight: 550;
+  text-align: center;
+  border-radius: 10px;
+}
+.app .account .join-form button.primary,
+.app .account .sp-secret .primary {
+  min-height: 43px;
+  align-self: stretch;
+}
+.app .sp-main .account .sp-secret {
+  margin: 4vh auto;
+  width: min(100%, 490px);
+  background: var(--raised);
+  padding: clamp(20px, 4cqw, 40px);
+}
+.app .account .sp-secret > svg,
+.app .account .sp-two h3 > svg,
+.account .creator-note {
+  color: var(--accent);
+}
+.author-heading {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-width: 0;
+  padding-block: 8px 10px;
+}
+.author-heading .author-avatar {
+  width: 82px;
+  height: 82px;
+  font: 600 36px/1 var(--serif);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 0 0 4px var(--line);
+}
+.author-title {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 6px;
+}
+.author-title > div {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.author-title p {
+  max-width: 64ch;
+  color: var(--quiet-ink);
+  white-space: pre-wrap;
+}
+.account .founder,
+.app .account .sync-on {
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--tint);
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-weight: 550;
+}
+.author-id button {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.author-id button:hover {
+  color: var(--accent);
+}
+.app .account .sp-two {
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+  align-items: start;
+  gap: 18px;
+}
+.app .account .sp-two > section,
+.edit-author {
+  padding: clamp(16px, 2.8cqw, 28px);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.app .account .edit-author {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: center;
+}
+.edit-author .sp-wrap {
+  justify-self: end;
+}
+.author-space progress {
+  height: 8px;
+  margin: 10px 0 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: block;
+  background: var(--well);
+  border: 0;
+  appearance: none;
+}
+.author-space progress::-webkit-progress-bar {
+  background: var(--well);
+}
+.author-space progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 8px;
+}
+.author-space progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.color-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.color-picker label {
+  position: relative;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.color-picker input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.color-picker span {
+  width: 31px;
+  height: 31px;
+}
+.color-picker input:not(:checked) + span svg {
+  visibility: hidden;
+}
+.color-picker input:is(:checked, :focus-visible) + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.account .creator-note,
+.account .redeem {
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  gap: 10px;
+}
+.app .account form.redeem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.app .account .redeem .secondary {
+  min-height: 42px;
+}
+.account .account-access {
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+}
+.account-access summary {
+  font-size: 14px;
+}
+.account .sync-choices {
+  display: grid;
+  gap: 5px;
+  max-height: 215px;
+  overflow: auto;
+}
+.app .account .sync-choices .check {
+  padding: 9px 11px;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: 9px;
+}
+.app .account .check span {
+  flex: 1;
+  min-width: 0;
+}
+.app .account .sync-settings .danger {
+  align-self: start;
+  background: transparent;
+  color: var(--destructive);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive) 26%, transparent);
+}
+.app .account .sync-settings .danger:hover {
+  background: color-mix(in srgb, var(--destructive) 7%, transparent);
+}
+.account [role='status']:empty {
+  display: none;
+}
+@container (max-width:760px) {
+  .app .account .sp-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .author-heading {
+    gap: 14px;
+  }
+  .author-heading .author-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
+  }
+}
+@container (max-width:680px) {
+  .app .sp-main .sp-panel.account.guest {
+    max-width: 440px;
+    margin-top: 0;
+  }
+  .account-welcome {
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 17px;
+  }
+  .author-scene {
+    min-height: 104px;
+    padding: 18px 22px;
+    background-position: 50% 48%;
+  }
+  .account .author-scene p {
+    display: none;
+  }
+  .account .author-scene h2 {
+    font-size: 21px;
+  }
+  .account .join-form {
+    padding: clamp(16px, 5cqw, 26px);
+    gap: 14px;
+  }
+  .account .join-form h2 {
+    font-size: 21px;
+  }
+  .app .account .edit-author {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .author-heading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .author-heading .secondary {
+    grid-column: 1/-1;
+  }
+  .author-title > div {
+    gap: 6px;
+  }
+  .app .account input:not([type='checkbox'], [type='radio']) {
+    font-size: 16px;
+  }
 }

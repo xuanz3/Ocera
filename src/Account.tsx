@@ -1,399 +1,493 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Gift,
+  KeyRound,
+  Pencil,
+  ShieldCheck,
+  Sparkle,
+  UserRound,
+} from 'lucide-react'
+import { t, locale } from './i18n'
 import { AccountAccess } from './AccountAccess'
-import { t as uiText } from './i18n'
-import { useEffect, useState, useRef } from 'react'
-import { Cloud, ArrowRight, UserRound, Lock } from 'lucide-react'
+import { CloudPanel } from './CloudPanel'
+import { cacheAvatar, initial } from './AccountEntry'
 import type { Surface } from './Studio'
-import { api, token, markers, useCloud, enabled, enableSync, stopSync, synchronize, restrict } from './cloud'
-import { local, allProjects, put, current, insert, flush } from './library'
+import { api, stopSync, token, useCloud } from './cloud'
+import { ServiceError, type Dashboard } from './hubClient'
+import { local } from './library'
+import './account.css'
 
-import { uid } from './types'
-import { atlasOf, isolateBook } from './studioModel'
-
-import { materialize, validateProject } from './storage'
-import { shortDate } from './ui'
-
-type Board = { me: { id: string; name: string } }
-const msg = (e: unknown) => (e instanceof Error ? e.message : '请检查连接')
+const colors = { tide: '海松绿', sky: '雾蓝', coral: '陶红', iris: '鸢尾紫', ink: '墨色' }
+const mb = 1024 * 1024
+function deviceName() {
+  const agent = navigator.userAgent
+  if (/Android/.test(agent)) return 'Android'
+  if (/iPad/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad'
+  if (/iPhone/.test(agent)) return 'iPhone'
+  if (/Macintosh/.test(agent)) return 'Mac'
+  if (/Windows/.test(agent)) return 'Windows'
+  return /Linux/.test(agent) ? 'Linux' : t('浏览器')
+}
+function copyText(value: string, done: (value: string) => void) {
+  if (!navigator.clipboard) return done('请手动复制')
+  void navigator.clipboard.writeText(value).then(
+    () => done('已复制'),
+    () => done('请手动复制'),
+  )
+}
+function Author({
+  board,
+  busy,
+  edit,
+  notify,
+}: {
+  board: Dashboard
+  busy: boolean
+  edit: () => void
+  notify: Surface['notify']
+}) {
+  const { me, author } = board
+  return (
+    <div className="author-heading">
+      <span data-tone={author.color} className="author-avatar">
+        {initial(me.name)}
+      </span>
+      <div className="author-title">
+        <div>
+          <h2>{me.name}</h2>
+          {author.creator && (
+            <span className="founder">
+              <Sparkle size={14} fill="currentColor" />
+              创始作者
+            </span>
+          )}
+        </div>
+        {author.bio && <p>{author.bio}</p>}
+        <div className="author-id">
+          <button title="复制账号 ID" aria-label="复制账号 ID" onClick={() => copyText(me.id, notify)}>
+            ID {me.id.slice(0, 8).toUpperCase()} <Copy size={12} />
+          </button>
+          {author.created && (
+            <small>
+              {t('加入于')} {new Date(author.created).toLocaleDateString(locale)}
+            </small>
+          )}
+        </div>
+      </div>
+      <button type="button" className="secondary" disabled={busy} onClick={edit}>
+        <Pencil size={14} />
+        编辑资料
+      </button>
+    </div>
+  )
+}
+type Registration = { required: boolean; rewards: boolean }
 export function Account(props: Surface) {
-  const [board, show] = useState<Board>()
-  const [busy, wait] = useState(false),
-    [problem, fail] = useState(''),
-    [newKey, key] = useState('')
+  const { notify } = props
+  const [board, show] = useState<Dashboard>()
+  const [busy, wait] = useState(false)
+  const [problem, fail] = useState('')
+  const [newKey, showKey] = useState('')
   const [login, existing] = useState(!!token())
+  const [visible, reveal] = useState(false)
+  const [editing, edit] = useState(false)
+  const [rules, policy] = useState<Registration>()
+  const [checking, check] = useState(!!token())
   const working = useRef(false)
+  const session = useRef(0)
   const cloud = useCloud()
-  async function load(fn: () => Promise<Board>) {
-    if (working.current) return false
+  const native = !!document.documentElement.dataset.native
+  function forget() {
+    session.current++
+    stopSync()
+    local.write('hub-key', '')
+    cacheAvatar()
+    existing(true)
+    showKey('')
+    show(undefined)
+    edit(false)
+    check(false)
+  }
+  async function readBoard() {
+    const key = token()
+    if (!key) return
+    const state = await api('dashboard', {}, key)
+    if (key !== token()) return
+    cacheAvatar(state)
+    show(state)
+  }
+  async function run(fn: () => Promise<void>) {
+    if (working.current) return
+    const revision = session.current
     working.current = true
     wait(true)
     fail('')
     try {
-      show(await fn())
-      return true
-    } catch (e) {
-      fail(msg(e))
-      return false
+      await fn()
+    } catch (error) {
+      if (revision !== session.current) return
+      if (error instanceof ServiceError && error.status === 401 && token()) forget()
+      fail(error instanceof Error ? error.message : '请检查连接')
     } finally {
-      wait(false)
       working.current = false
+      wait(false)
+      check(false)
     }
   }
-  const run = (action: 'state' | 'profile', data?: object) => load(() => api(action, data))
   useEffect(() => {
-    if (token()) void run('state')
-    const changed = (e: StorageEvent) => {
-      if (e.key !== 'ocera:hub-key') return
-      key('')
-      show(undefined)
+    if (native) return
+    void api('registration', {}, '')
+      .then(policy)
+      .catch(() => {})
+    if (token()) void run(readBoard)
+    function changed(e: StorageEvent) {
+      if (e.key !== 'ocera:hub-key' && e.key !== null) return
+      session.current++
       existing(true)
-      if (token()) void run('state')
+      showKey('')
+      show(undefined)
+      edit(false)
+      fail('')
+      check(!!token())
+      if (token())
+        void readBoard()
+          .catch(() => fail('请检查连接'))
+          .finally(() => check(false))
     }
     window.addEventListener('storage', changed)
     return () => window.removeEventListener('storage', changed)
-  }, [])
-  function forget() {
-    stopSync()
-    local.write('hub-key', '')
-    key('')
-    existing(true)
-    show(undefined)
+  }, [native])
+  useEffect(() => {
+    if (board && cloud.time) void readBoard().catch(() => {})
+  }, [cloud.time])
+  async function connect(data: FormData) {
+    const revision = session.current
+    const credential = login
+      ? String(data.get('key')).trim()
+      : (
+          await api(
+            'register',
+            {
+              name: String(data.get('name')).trim(),
+              invite: String(data.get('invite') || '').trim(),
+            },
+            '',
+          )
+        ).token
+    if (revision !== session.current) return
+    if (!login) showKey(credential)
+    const label = String(data.get('label') || '').trim() || deviceName()
+    const connection = await api('connect', { label }, credential)
+    if (revision !== session.current) return
+    if (local.read('hub-id') !== connection.me.id) stopSync()
+    local.write('hub-id', connection.me.id)
+    local.write('hub-key', connection.token)
+    if (token() !== connection.token || local.read('hub-id') !== connection.me.id) {
+      stopSync()
+      local.write('hub-key', '')
+      throw Error('浏览器无法保存登录信息')
+    }
+    await readBoard()
   }
   async function logout() {
-    const credential = token()
-    wait(true)
+    const key = token()
     try {
-      await api('disconnect', {}, credential)
+      await api('disconnect', {}, key)
     } catch {
       fail('本机已退出，联网后请核对登录设备')
     } finally {
-      if (credential === token()) forget()
-      wait(false)
+      if (key === token()) forget()
     }
   }
-  async function connect(f: FormData) {
-    await load(async () => {
-      const credential = login
-        ? String(f.get('key')).trim()
-        : (await api('register', Object.fromEntries(f), '')).token
-      if (!login) key(credential)
-      // Only the revocable device token is persisted. The master key stays in the form.
-      const label = String(f.get('label') || '').trim() || uiText('浏览器')
-      const b = await api('connect', { label }, credential)
-      if (local.read('hub-id') !== b.me.id) stopSync()
-      local.write('hub-id', b.me.id)
-      local.write('hub-key', b.token)
-      if (token() !== b.token || local.read('hub-id') !== b.me.id) {
-        forget()
-        throw Error('浏览器无法保存登录信息')
-      }
-      return b
-    })
-  }
-  if (document.documentElement.dataset.native)
+  if (native)
     return (
       <div className="sp-panel">
         <h2>离线应用</h2>
         <p>独立应用保存在本机。请在网页版登录账号并设置同步，或使用设备直连迁移。</p>
       </div>
     )
-  return (
-    <div className="sp-panel account">
-      <h2>账号与同步</h2>
-      {problem && (
-        <p role="alert" className="error">
-          {uiText(problem)}
-        </p>
-      )}
-      {newKey && (
+  const alert = problem && (
+    <p className="error" role="alert">
+      {t(problem)}
+    </p>
+  )
+  if (checking)
+    return (
+      <div className="sp-panel account">
+        <div className="author-loading" aria-busy="true">
+          正在读取账号…
+        </div>
+      </div>
+    )
+  if (newKey)
+    return (
+      <div className="sp-panel account">
         <section className="sp-secret">
-          <b>请单独保存这把登录密钥</b>
-          <input aria-label="登录密钥" readOnly onClick={(e) => e.currentTarget.select()} value={newKey} />
-          <small>持有者可以访问此账号，请妥善保管。</small>
-          <button className="secondary" onClick={() => key('')}>
+          <KeyRound size={28} />
+          <h2>保存你的登录密钥</h2>
+          <p>这把密钥只显示一次。请存入密码管理器，换设备登录时需要用到它。</p>
+          <div className="key-copy">
+            <input aria-label="登录密钥" readOnly value={newKey} onFocus={(e) => e.currentTarget.select()} />
+            <button className="icon" aria-label="复制密钥" onClick={() => copyText(newKey, notify)}>
+              <Copy size={17} />
+            </button>
+          </div>
+          {alert}
+          <button
+            className="primary"
+            onClick={() => {
+              showKey('')
+              existing(true)
+              if (!board && token()) void run(readBoard)
+            }}
+            disabled={busy}
+          >
             已妥善保存
           </button>
         </section>
-      )}
-      {!board ? (
+      </div>
+    )
+  if (!board)
+    return (
+      <div className="sp-panel account guest">
+        <div className="account-welcome">
+          <div className="author-scene">
+            <div>
+              <h2>换台设备，接着写。</h2>
+              <p>选择要同步的作品。私密稿件始终留在本机。</p>
+            </div>
+          </div>
+          <form
+            className="join-form"
+            key={String(login)}
+            onSubmit={(e) => {
+              e.preventDefault()
+              const data = new FormData(e.currentTarget)
+              void run(() => connect(data))
+            }}
+          >
+            <h2>Ocera 账号</h2>
+            <div className="join-switch">
+              {[false, true].map((v) => (
+                <button
+                  type="button"
+                  key={String(v)}
+                  aria-pressed={login === v}
+                  disabled={busy}
+                  onClick={() => {
+                    existing(v)
+                    fail('')
+                    reveal(false)
+                  }}
+                >
+                  {v ? '密钥登录' : '创建账号'}
+                </button>
+              ))}
+            </div>
+            {login ? (
+              <label>
+                账号密钥
+                <div className="key-copy">
+                  <input
+                    name="key"
+                    type={visible ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    maxLength={128}
+                    required
+                    placeholder="输入已保存的登录密钥"
+                  />
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label={visible ? '隐藏密钥' : '显示密钥'}
+                    onClick={() => reveal(!visible)}
+                  >
+                    {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+              </label>
+            ) : (
+              <>
+                <label>
+                  作者名
+                  <input name="name" autoComplete="nickname" placeholder="你的笔名" required maxLength={36} />
+                </label>
+                <label>
+                  邀请码
+                  <input
+                    name="invite"
+                    type="password"
+                    autoComplete="off"
+                    maxLength={128}
+                    required={rules?.required}
+                    placeholder={rules?.required ? '输入邀请码' : '选填'}
+                  />
+                  {rules?.rewards && (
+                    <small className="invitation-hint">
+                      <Gift size={14} />
+                      凭邀请获得创始作者徽章和双倍同步空间
+                    </small>
+                  )}
+                </label>
+              </>
+            )}
+            <label>
+              设备名称
+              <input name="label" maxLength={64} defaultValue={deviceName()} autoComplete="off" />
+            </label>
+            {alert}
+            <button className="primary" disabled={busy}>
+              {login ? '登录' : '生成登录密钥'} <ArrowRight size={16} />
+            </button>
+            <small>
+              <ShieldCheck size={15} />
+              登录后由你决定是否同步。共用电脑请使用独立浏览器配置。
+            </small>
+          </form>
+        </div>
+      </div>
+    )
+  const { author, me, used, quota } = board
+  return (
+    <div className="sp-panel account signed">
+      <Author
+        board={board}
+        busy={busy}
+        edit={() => {
+          fail('')
+          edit(!editing)
+        }}
+        notify={notify}
+      />
+      {alert}
+      {editing && (
         <form
-          className="sp-card"
-          key={String(login)}
+          className="edit-author"
           onSubmit={(e) => {
             e.preventDefault()
-            void connect(new FormData(e.currentTarget))
+            const data = new FormData(e.currentTarget)
+            void run(async () => {
+              await api('profile', Object.fromEntries(data))
+              await readBoard()
+              edit(false)
+              notify('已保存')
+            })
           }}
         >
-          <div className="sp-wrap view-switch">
-            <button type="button" aria-pressed={!login} onClick={() => existing(false)}>
-              创建账号
-            </button>
-            <button type="button" aria-pressed={login} onClick={() => existing(true)}>
-              密钥登录
-            </button>
-          </div>
-          {login ? (
-            <label>
-              账号密钥
-              <input name="key" type="password" autoComplete="off" required />
-            </label>
-          ) : (
-            <>
-              <label>
-                作者名
-                <input name="name" required maxLength={36} />
-              </label>
-              <label>
-                邀请码
-                <input name="invite" type="password" autoComplete="off" placeholder="服务未设置时可留空" />
-              </label>
-            </>
-          )}
           <label>
-            设备名称
-            <input name="label" maxLength={64} placeholder="浏览器" />
+            作者名
+            <input required name="name" maxLength={36} defaultValue={me.name} />
           </label>
-          <p className="hint">
-            仅连接当前站点。登录信息保留在此浏览器。书架由本机所有账号共享，换人请使用独立浏览器配置。只登录不会上传稿件。
-          </p>
-          <div>
+          <label>
+            个人简介
+            <input name="bio" maxLength={96} defaultValue={author.bio} placeholder="写一句介绍自己的话" />
+          </label>
+          <div role="radiogroup" aria-label="头像颜色" className="color-picker">
+            {Object.entries(colors).map(([key, name]) => (
+              <label key={key} title={t(name)}>
+                <input
+                  type="radio"
+                  name="color"
+                  value={key}
+                  defaultChecked={author.color === key}
+                  aria-label={t(name)}
+                />
+                <span className="author-avatar" data-tone={key}>
+                  <Check size={14} />
+                </span>
+              </label>
+            ))}
+          </div>
+          <div className="sp-wrap">
+            <button type="button" disabled={busy} className="flat" onClick={() => edit(false)}>
+              取消
+            </button>
             <button className="primary" disabled={busy}>
-              {login ? '登录' : '生成登录密钥'}
-              <ArrowRight size={15} />
+              保存
             </button>
           </div>
         </form>
-      ) : (
-        <div className="sp-two">
-          <section>
-            <h3>
-              <UserRound size={16} />
-              我的账号
-            </h3>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                void run('profile', { name: new FormData(e.currentTarget).get('name') })
-              }}
-            >
-              <label>
-                作者名
-                <input name="name" required maxLength={36} defaultValue={board.me.name} />
-              </label>
-              <div className="sp-wrap">
-                <button disabled={busy} className="primary">
-                  保存
-                </button>
-                <button type="button" disabled={busy || cloud.running} onClick={() => void logout()}>
-                  退出登录
-                </button>
-              </div>
-            </form>
-            <small>退出后，本机书架仍会保留。</small>
-            <AccountAccess account={board.me.id} disabled={busy || cloud.running} signOut={forget} />
-          </section>
-          <CloudPanel {...props} />
-        </div>
       )}
-    </div>
-  )
-}
-function CloudPanel({ p, at, go, notify }: Surface) {
-  const state = useCloud(),
-    list = markers(),
-    projects = allProjects()
-  const [checked, check] = useState(() => projects.filter((q) => !q.private).map((q) => q.id))
-  const [target, set] = useState(''),
-    [selected, include] = useState<string[]>([])
-  const [risk, problem] = useState(''),
-    [waiting, busy] = useState(false)
-  async function run(fn: () => Promise<void>) {
-    busy(true)
-    problem('')
-    try {
-      await fn()
-    } catch (e) {
-      problem(msg(e))
-    } finally {
-      busy(false)
-    }
-  }
-  async function separate() {
-    if (
-      !at ||
-      !confirm('将本书移入独立私密项目？全书和分镜将先保存在本机，再从原项目移出。基础设定两边各保留一份。')
-    )
-      return
-    await flush()
-    const full = await materialize(p)
-    const isolated = validateProject(isolateBook(full, at.bookId, true))
-    const rest = validateProject(isolateBook(full, at.bookId, false))
-    if (current(p.id) !== p) throw Error('项目已变化')
-    await insert(isolated)
-    if (current(p.id) !== p) throw Error('私密副本已保存，原项目发生变化，未移除作品')
-    put(rest)
-    await flush()
-    if (enabled()) await synchronize(true)
-    go(isolated, at.bookId, at.id)
-  }
-  const dest = projects.find((q) => q.id === target && !q.private)
-  const active = enabled()
-  return (
-    <section>
-      <div className="sp-head">
-        <h3>
-          <Cloud size={16} /> 自动同步
-        </h3>
-        <small>{state.running ? '正在同步' : active ? '已启用' : '未启用'}</small>
-      </div>
-      <p className="hint">开启后，勾选的普通项目会同步到当前站点。服务端可读取内容，离线时继续保存在本机。</p>
-      {state.quota > 0 && (
-        <>
-          <progress max={state.quota} value={state.used} />
-          <small>
-            {(state.used / 1048576).toFixed(2)} / {(state.quota / 1048576).toFixed(0)} MiB　空间不足改发预览图
-          </small>
-        </>
-      )}
-      {projects.map((q) => {
-        const m = list.find((e) => e.id === q.id)
-        return (
-          <label className="check" key={q.id}>
-            <input
-              type="checkbox"
-              disabled={!!m || !!q.private}
-              checked={!q.private && (!m ? checked.includes(q.id) : !m.gone)}
-              onChange={(e) => check(e.target.checked ? [...checked, q.id] : checked.filter((x) => x !== q.id))}
-            />
-            {q.name}
+      <div className="sp-two">
+        <section className="author-security">
+          <h3>
+            <UserRound size={17} />
+            我的账号
+          </h3>
+          <div className="author-space">
+            <div className="sp-head">
+              <b>同步空间</b>
+              <small>
+                {(used / mb).toFixed(2)} / {quota / mb} MiB
+              </small>
+            </div>
+            <progress max={quota} value={used} aria-label="同步空间" />
             <small>
-              {q.private
-                ? '本地私密'
-                : m?.gone
-                  ? '已撤回'
-                  : m?.rev
-                    ? 'v' + m.rev + (m.preview ? ' · 预览图' : '')
-                    : ''}
+              {t('已同步项目')} {board.projects} · {t('登录设备')} {board.devices}
             </small>
-          </label>
-        )
-      })}
-      <div className="sp-wrap">
-        <button disabled={waiting || state.running} className="primary" onClick={() => enableSync(checked)}>
-          {active ? '更新同步范围' : '开启自动同步'}
-        </button>
-        {active && (
-          <>
-            <button disabled={state.running} onClick={() => void synchronize(true)}>
-              立即同步
-            </button>
-            <button disabled={state.running} onClick={() => stopSync()}>
-              暂停
-            </button>
-          </>
-        )}
-      </div>
-      <small role="status">
-        {uiText(state.message)} {state.time ? shortDate(state.time) : ''}
-      </small>
-      {risk && (
-        <p role="alert" className="error">
-          {uiText(risk)}
-        </p>
-      )}
-      <hr />
-      <h3>
-        <Lock size={15} /> {p.name}
-      </h3>
-      {!p.private ? (
-        <>
-          <p className="hint">
-            撤回会清除账号库中的项目。其他设备联网同步时清除旧副本，未同步的新稿另存本机。已下载的文件需单独管理。
-          </p>
-          <button
-            className="danger"
-            disabled={state.running || waiting}
-            onClick={() => {
-              if (confirm('将当前世界设为本地私密并撤回已同步的副本？')) void run(() => restrict(p))
-            }}
-          >
-            设为私密并撤回
-          </button>
-          {at && p.books.length > 1 && (
+          </div>
+          {author.creator ? (
+            <div className="creator-note">
+              <Gift size={17} />
+              <b>已享双倍同步空间</b>
+            </div>
+          ) : (
+            board.rewards && (
+              <form
+                className="redeem"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  const invite = String(new FormData(e.currentTarget).get('invite')).trim()
+                  void run(async () => {
+                    await api('redeem', { invite })
+                    await readBoard()
+                    notify('已享双倍同步空间')
+                  })
+                }}
+              >
+                <label>
+                  兑换邀请码
+                  <input
+                    name="invite"
+                    type="password"
+                    required
+                    maxLength={128}
+                    autoComplete="off"
+                    placeholder="输入邀请码"
+                  />
+                </label>
+                <button className="secondary" disabled={busy}>
+                  领取
+                </button>
+              </form>
+            )
+          )}
+          <AccountAccess
+            key={me.id}
+            account={me.id}
+            disabled={busy || cloud.running}
+            signOut={forget}
+            refreshProfile={() => void readBoard().catch(() => {})}
+          />
+          <div className="sp-head">
+            <small>退出后，本机书架仍会保留。</small>
             <button
+              type="button"
               className="secondary"
-              disabled={waiting || state.running}
-              onClick={() => void run(separate)}
+              disabled={busy || cloud.running}
+              onClick={() => void run(logout)}
             >
-              仅将当前作品移入私密项目
+              退出登录
             </button>
-          )}
-        </>
-      ) : (
-        <>
-          <small>私密作品仅可直连迁移。可单独确认以下设定，不含章节、人物标识与原文摘录。</small>
-          {list.some((q) => q.id === p.id && !q.gone) && (
-            <button className="secondary" onClick={() => void run(() => restrict(p))}>
-              重试撤回
-            </button>
-          )}
-          <label>
-            接收设定的普通项目
-            <select value={target} onChange={(e) => set(e.target.value)}>
-              <option value="">未选</option>
-              {projects
-                .filter((q) => !q.private)
-                .map((q) => (
-                  <option key={q.id} value={q.id}>
-                    {q.name}
-                  </option>
-                ))}
-            </select>
-          </label>
-          {p.events.map((x) => (
-            <label className="check" key={x.id}>
-              <input
-                type="checkbox"
-                checked={selected.includes(x.id)}
-                onChange={(e) =>
-                  include(e.target.checked ? [...selected, x.id] : selected.filter((id) => id !== x.id))
-                }
-              />
-              {x.title}　{x.field} {x.value}
-            </label>
-          ))}
-          <button
-            className="secondary"
-            disabled={!dest || !selected.length}
-            onClick={() => {
-              if (dest && confirm('所选标题、状态与值将写入普通项目的设定集，可能随该项目同步。确认？')) {
-                const atlas = atlasOf(dest)
-                put({
-                  ...dest,
-                  atlas: {
-                    ...atlas,
-                    entries: [
-                      ...atlas.entries,
-                      ...p.events
-                        .filter((x) => selected.includes(x.id))
-                        .map((x) => ({
-                          id: uid(),
-                          kind: '设定',
-                          name: x.title,
-                          body: [x.field, x.value].join(' '),
-                          refs: [],
-                        })),
-                    ],
-                  },
-                })
-                include([])
-                notify('已加入普通项目的设定集')
-              }
-            }}
-          >
-            确认转入所选设定
-          </button>
-        </>
-      )}
-    </section>
+          </div>
+        </section>
+        <CloudPanel {...props} />
+      </div>
+    </div>
   )
 }

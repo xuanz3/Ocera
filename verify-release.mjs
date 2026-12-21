@@ -5,14 +5,15 @@ import { join } from 'node:path'
 
 const read = (file) => readFileSync(file, 'utf8')
 const { version } = JSON.parse(read('package.json'))
+const native = JSON.parse(read('download/catalog.json')).version
 const lock = JSON.parse(read('package-lock.json'))
 assert.equal(lock.version, version)
 assert.equal(lock.packages[''].version, version)
 assert.ok(read('NOTICE.txt').startsWith('Ocera ' + version + ' '))
 assert.ok(read('CHANGELOG.md').includes('## ' + version + ' '))
-assert.ok(read('native/android/AndroidManifest.xml').includes('android:versionName="' + version + '"'))
+assert.ok(read('native/android/AndroidManifest.xml').includes('android:versionName="' + native + '"'))
 assert.ok(
-  read('native/apple/build.sh').includes('CFBundleShortVersionString</key><string>' + version + '</string>'),
+  read('native/apple/build.sh').includes('CFBundleShortVersionString</key><string>' + native + '</string>'),
 )
 assert.equal(read('dist/' + version + '.html'), read('dist/index.html'))
 
@@ -34,7 +35,7 @@ function verify(directory, prefix) {
       continue
     }
     assert.ok(entry.isFile(), 'Unsupported entry ' + file)
-    if (url === '/sw.js') continue
+    if (url === '/sw.js' || url === '/_headers' || url.startsWith('/downloads/')) continue
     assert.ok(expected.has(url), 'Unlisted resource ' + file)
     const digest = createHash('sha256').update(readFileSync(file)).digest('base64')
     assert.equal(expected.get(url), 'sha256-' + digest, 'Changed resource ' + file)

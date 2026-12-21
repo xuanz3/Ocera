@@ -7,9 +7,13 @@
 
 写到第四章时，主角已经知道寄信人是谁了吗？在 Ocera 里，可以从当前段落回看角色经历、伏笔和出处，再回到原句续写。同一世界可以承载多部作品，也可以从某一章分出另一条故事线。
 
-[下载发行包](https://github.com/xuanz3/Ocera/releases/latest) · [部署与恢复](docs/operations.md) · [账号与同步](docs/sync.md) · [平台构建](native/README.md)
+[下载发行包](https://github.com/xuanz3/Ocera/releases/latest) · [Cloudflare 部署](docs/cloudflare.md) · [部署与恢复](docs/operations.md) · [账号与同步](docs/sync.md) · [平台构建](native/README.md)
 
 ![《雾港来信》的写作台，左侧为章节目录，右侧显示本章相关人物、地点和伏笔](docs/screenshots/writing.jpg)
+
+## 通过 GitHub 部署
+
+在 Cloudflare Workers 连接本仓库的 `cloudflare` 分支。项目名称填 `ocera`，构建命令填 `npm run build`，部署命令填 `npx wrangler deploy`。首次部署后请按[配置说明](docs/cloudflare.md)添加两个运行时密钥。网页入口为 `/`，下载中心为 `/download/`，账号服务检查地址为 `/readyz`。
 
 ## 从示例作品开始
 

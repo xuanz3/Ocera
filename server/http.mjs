@@ -1,4 +1,5 @@
 import { RequestError, requireInput } from './errors.mjs'
+import { accountActions } from './service.mjs'
 import { windowLimit } from './limits.mjs'
 import { MiB } from './config.mjs'
 
@@ -65,11 +66,7 @@ export function transport(
       const large = Number(req.headers['content-length']) > 16384 || !!req.headers['transfer-encoding']
       if (large && key) authenticate(key)
       const body = await readJson(req, large && key ? bodyLimit : Math.min(bodyLimit, 16384))
-      if (
-        ['register', 'connect', 'prepareRotation', 'confirmRotation', 'deleteAccount'].includes(body?.action) &&
-        !attempts(ip)
-      )
-        throw denied()
+      if (accountActions.has(body?.action) && !attempts(ip)) throw denied()
       const result = call(key, body)
       send(200, result)
     } catch (err) {

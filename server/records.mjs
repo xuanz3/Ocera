@@ -1,5 +1,6 @@
+import { Buffer } from 'node:buffer'
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
-import { atomic } from './database.mjs'
+import { atomic } from './schema.mjs'
 
 // Bind each ciphertext to its destination so a copied row cannot change owners or revisions.
 export const profileRef = (id) => JSON.stringify(['account', id])

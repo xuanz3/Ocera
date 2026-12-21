@@ -64,7 +64,14 @@ async function work({
   try {
     return await send(body)
   } catch (e) {
-    if (!(e instanceof ServiceError) || (e.code !== 'quota_exceeded' && e.message !== '空间不足')) throw e
+    if (
+      !(e instanceof ServiceError) ||
+      (e.code !== 'quota_exceeded' &&
+        e.code !== 'project_too_large' &&
+        e.code !== 'body_limit' &&
+        e.message !== '空间不足')
+    )
+      throw e
     await reduce(body)
     return { ...(await send(body)), preview: true }
   }

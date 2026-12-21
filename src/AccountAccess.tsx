@@ -5,8 +5,8 @@ import type { Devices } from './hubClient'
 import { t } from './i18n'
 import './account.css'
 
-type Props = { account: string; disabled: boolean; signOut: () => void }
-export function AccountAccess({ account, disabled, signOut }: Props) {
+type Props = { account: string; disabled: boolean; signOut: () => void; refreshProfile: () => void }
+export function AccountAccess({ account, disabled, signOut, refreshProfile }: Props) {
   const [devices, setDevices] = useState<Devices>()
   const [phase, setPhase] = useState<'rotate' | 'delete'>()
   const [pending, setPending] = useState('')
@@ -26,7 +26,10 @@ export function AccountAccess({ account, disabled, signOut }: Props) {
     }
   }
 
-  const refresh = async () => setDevices(await api('sessions'))
+  const refresh = async () => {
+    setDevices(await api('sessions'))
+    refreshProfile()
+  }
   const reset = () => {
     setPhase(undefined)
     setPending('')

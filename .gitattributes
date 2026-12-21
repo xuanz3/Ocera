@@ -4,3 +4,4 @@
 *.webp binary
 *.ico binary
 package-lock.json linguist-generated=true
+/download/packages/** binary linguist-generated=true

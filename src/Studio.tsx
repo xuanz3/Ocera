@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Waves,
   Download,
+  MonitorDown,
   Network,
   BookOpenText,
   Sunset,
@@ -156,6 +157,13 @@ export default function Studio(props: Space) {
         ))}
         {preferences && (
           <>
+            {!document.documentElement.dataset.native && (
+              <a className="download-nav" href="/download/" target="_blank" rel="noopener">
+                <MonitorDown size={17} />
+                下载应用
+                <ArrowUpRight size={14} />
+              </a>
+            )}
             <button onClick={() => settings('motion')}>
               <Waves size={17} />
               动效与输入

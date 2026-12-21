@@ -9,13 +9,24 @@ export class ServiceError extends Error {
   }
 }
 
-type Profile = { me: { id: string; name: string } }
+export type Profile = { me: { id: string; name: string } }
 export type Devices = {
   current: string | null
   devices: Array<{ id: string; label: string; created: number; expires: number }>
 }
 export type Index = { quota: number; files: Array<{ id: string; rev: number; bytes: number; gone: number }> }
+export type Dashboard = Profile & {
+  author: { creator: boolean; created: number | null; color: string; bio: string }
+  quota: number
+  used: number
+  devices: number
+  projects: number
+  rewards: boolean
+}
 type Results = {
+  registration: { required: boolean; rewards: boolean }
+  dashboard: Dashboard
+  redeem: { ok: true }
   register: Profile & { token: string }
   connect: Profile & { token: string; expires: number }
   state: Profile

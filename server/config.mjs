@@ -62,6 +62,7 @@ export function settings(args = process.argv.slice(2), env = process.env) {
       maxAccounts: numberOption(env.OCERA_MAX_ACCOUNTS, 200, 100000),
       maxProjects: numberOption(env.OCERA_MAX_PROJECTS, 500, 5000),
       joinCode: env.OCERA_INVITE || '',
+      creatorCode: env.OCERA_CREATOR_CODE?.trim() || '',
       encryptionKey: readKey(env.OCERA_KEY_FILE),
     },
   }

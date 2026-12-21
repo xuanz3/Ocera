@@ -13,6 +13,10 @@ test-results/
 *.app/
 *.ipa
 
+# Only reviewed distribution packages belong in the deployment branch.
+!/download/packages/*/Ocera-*.zip
+!/download/packages/*/Ocera-*.apk
+
 # Authors' libraries, recovery data and signing material
 *.ocera
 *.sqlite*
@@ -30,6 +34,10 @@ backups/
 *.jks
 *.mobileprovision
 *.har
+.wrangler/
+.dev.vars*
+.ocera-secrets*.json
+.wrangler*log*
 *.bak
 
 # Local QA notes and captures from previous releases

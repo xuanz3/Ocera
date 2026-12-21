@@ -15,7 +15,7 @@ const files = []
 // arbitrary requests made by the author while using the app.
 async function collect(directory, prefix) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
-    if (entry.name.startsWith('.')) continue
+    if (entry.name.startsWith('.') || (prefix === '/' && entry.name === 'downloads')) continue
     const path = join(directory, entry.name)
     const url = prefix + encodeURIComponent(entry.name)
     if (entry.isDirectory()) await collect(path, url + '/')
@@ -58,11 +58,16 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || request.headers.has('range')) return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
-  const path = url.pathname === '/' ? '/index.html' : url.pathname
+  const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname
   if (!assets.has(path)) return
   event.respondWith((async () => {
     const cache = await caches.open(cacheName)
-    return await cache.match(path) || fetch(request)
+    const stored = await cache.match(path)
+    if (!stored) return fetch(request)
+    // Static hosts may redirect /index.html to /. Navigations cannot reuse a redirected response.
+    if (request.mode === 'navigate' && stored.redirected)
+      return new Response(stored.body, { headers: stored.headers, status: stored.status })
+    return stored
   })())
 })
 `

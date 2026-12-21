@@ -8,13 +8,16 @@
 
 ## 请求约定
 
-向 `/api/ocera` 发送 `POST` 请求，正文为 UTF-8 编码的 JSON 对象，包含字符串字段 `action`。设置 `Content-Type: application/json`。除注册外均通过 `Authorization: Bearer <token>` 提交凭据。禁止在 URL 中传递密钥。时间戳为 Unix 毫秒。
+向 `/api/ocera` 发送 `POST` 请求，正文为 UTF-8 编码的 JSON 对象，包含字符串字段 `action`。设置 `Content-Type: application/json`。除查询注册规则和注册外均通过 `Authorization: Bearer <token>` 提交凭据。禁止在 URL 中传递密钥。时间戳为 Unix 毫秒。
 
 | 操作 | 其他请求字段 | 结果与约束 |
 | --- | --- | --- |
+| `registration` | 无 | 返回是否需要邀请码及是否启用福利，不返回邀请码内容。 |
 | `register` | `name`、按配置提供 `invite` | 返回 `me` 和主密钥 `token`。主密钥只在创建时提供。 |
 | `connect` | `label` | 使用主密钥换取设备凭据 `token`、`expires` 和 `me`。 |
-| `state`、`profile` | 查询无参数，修改传 `name` | 返回 `me`，含账号编号与作者名。 |
+| `state`、`profile` | 查询无参数，修改传 `name` 及可选的 `bio`、`color` | 返回 `me`，含账号编号与作者名。 |
+| `dashboard` | 无 | 返回作者资料、可用配额、已用字节、同步项目数和登录设备数。 |
+| `redeem` | `invite` | 使用福利码获得创始作者徽章和双倍同步配额。同一账号重复领取不叠加。 |
 | `sessions` | 无 | 返回当前设备编号 `current` 和有效设备列表 `devices`。 |
 | `removeSession`、`disconnect` | 移除其他设备传 `device`，退出本机无参数 | 旧设备凭据失效，本机稿件保留。 |
 | `prepareRotation` | `master` | 返回待确认密钥 `replacement` 和 `expires`。再次申请会替换上一次申请。 |
@@ -24,6 +27,8 @@
 | `pull` | `id` | 返回已保存的 `project` 及版本 `rev`。 |
 | `push` | `id`、`base`、`project` | 校验编号、非私密状态、项目格式、容量和基准版本，成功返回下一版 `rev`。 |
 | `revoke` | `id` | 清除正文，保留 `gone=1` 的记录。重复调用返回同一撤回版本。 |
+
+本机服务可用 `OCERA_CREATOR_CODE` 单独设置福利码。若另设 `OCERA_INVITE` 限制注册，则注册时需使用注册邀请码，登录后再兑换福利码。[Cloudflare 部署](cloudflare.md) 默认用同一个邀请码注册并领取福利。无论哪个客户端请求同步，配额均由服务端校验。
 
 设备凭据自签发起有效 90 天，每个账号保留最多 24 台设备。新增设备时先清除过期项，满额后淘汰最早签发的凭据。找不到主密钥时不能通过设备凭据重置主密钥。
 

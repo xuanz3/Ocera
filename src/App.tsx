@@ -1,3 +1,4 @@
+import { AccountEntry } from './AccountEntry'
 import { Brand } from './Brand'
 import { t as uiText } from './i18n'
 import { BoardLinks, type BoardTarget } from './BoardLinks'
@@ -61,7 +62,7 @@ import {
   Download,
   ShieldAlert,
   Lightbulb,
-  CircleUserRound,
+  MonitorDown,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -689,13 +690,19 @@ export function App() {
             <SyncStatus onOpen={() => open('sync')} />
             <Saving error={db.error} saving={db.saving} secret={p.private} />
             <i className="divide" />
-            <Icon
-              icon={CircleUserRound}
-              active={mode === 'account'}
-              label="账号与设置"
-              className="account-entry"
-              onClick={() => switchTab('account')}
-            />
+            {!document.documentElement.dataset.native && (
+              <a
+                className="icon app-download-link"
+                href="/download/"
+                target="_blank"
+                rel="noopener"
+                aria-label="下载应用"
+                title="下载应用"
+              >
+                <MonitorDown size={18} />
+              </a>
+            )}
+            <AccountEntry active={mode === 'account'} open={() => switchTab('account')} />
             <Icon icon={Waves} label="动效与输入" onClick={() => open('motion')} />
             <Icon label="导入与备份" icon={Download} onClick={() => open('files')} />
             <Icon
