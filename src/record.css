@@ -1,0 +1,227 @@
+.rf-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+  font-size: 14px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rf-editor p {
+  margin: 0;
+  line-height: 1.75;
+}
+.rf-editor label,
+.rf-editor select,
+.rf-editor input,
+.rf-editor textarea {
+  min-width: 0;
+}
+.rf-editor textarea {
+  line-height: 1.65;
+  resize: vertical;
+}
+.rf-editor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.rf-editor button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.rf-editor svg {
+  flex-shrink: 0;
+}
+.rf-pair,
+.rf-profile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.rf-pair {
+  align-items: end;
+}
+.rf-profile {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.rf-field,
+.rf-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.rf-between,
+.rf-actions,
+.rf-photo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rf-between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.rf-editor .rf-photo {
+  width: 86px;
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 0;
+}
+.rf-editor .rf-photo.rf-person {
+  border-radius: 50%;
+}
+.rf-editor .rf-photo:hover {
+  border-color: var(--accent);
+}
+.rf-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rf-photo-actions {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.rf-photo-actions input[hidden] {
+  display: none;
+}
+.rf-note,
+.rf-warning,
+.rf-editor .rf-link,
+.rf-editor .rf-subtle {
+  font: inherit;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.rf-editor .rf-link,
+.rf-editor .rf-subtle {
+  padding: 0;
+}
+.rf-editor .rf-link {
+  color: var(--accent);
+}
+.rf-editor .rf-link:hover,
+.rf-editor .rf-subtle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rf-editor .rf-check {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.rf-editor .rf-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.rf-warning {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #b46537;
+}
+.rf-warning svg {
+  margin-top: 2px;
+}
+.rf-state {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  gap: 9px;
+}
+.rf-state strong {
+  font-weight: 600;
+}
+.rf-references {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  max-height: 35vh;
+  overflow: auto;
+  color: var(--muted);
+}
+.rf-actions {
+  justify-content: flex-end;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+.rf-editor .rf-delete {
+  margin-right: auto;
+  color: var(--destructive, #ba5e50);
+  padding: 8px 0;
+  font-size: 13px;
+}
+.rf-editor .rf-delete:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 440px) {
+  .rf-editor {
+    gap: 14px;
+  }
+  .rf-profile,
+  .rf-pair {
+    gap: 10px;
+  }
+  .rf-editor .rf-photo {
+    width: 65px;
+  }
+  .rf-actions {
+    gap: 7px;
+  }
+}
+
+.rf-rename-list {
+  max-height: min(31vh, 280px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+}
+.rf-rename-list section > strong {
+  display: block;
+  padding: 9px 10px 4px;
+  color: var(--accent);
+}
+.rf-rename-list .rf-check {
+  padding: 8px 10px;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+.rf-rename-list .rf-check:hover {
+  background: var(--tint);
+}
+.rf-rename-list b {
+  font-size: 13px;
+  font-weight: 500;
+}
+.rf-rename-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.rf-rename .rf-confirm {
+  font-size: 13px;
+  font-weight: 500;
+}
