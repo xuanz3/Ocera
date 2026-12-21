@@ -1,0 +1,78 @@
+.oc-manuscript .ProseMirror {
+  position: relative;
+  min-height: 9em;
+  outline: none;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  cursor: text;
+}
+
+.oc-manuscript .ProseMirror p {
+  margin: 0 0 var(--space);
+  text-indent: var(--indent);
+}
+
+.oc-manuscript .ProseMirror .oc-name {
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 56%, transparent);
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.22em;
+}
+
+.oc-manuscript .ProseMirror .oc-hit {
+  background: var(--tint);
+  border-radius: 0.13em;
+}
+
+.oc-manuscript .ProseMirror .oc-hit.current {
+  background: color-mix(in srgb, var(--accent) 26%, var(--tint));
+  box-shadow: inset 0 -0.09em var(--accent);
+}
+
+.oc-manuscript .ProseMirror ::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+.oc-manuscript .ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.oc-manuscript .ProseMirror-hideselection {
+  caret-color: transparent;
+}
+.oc-manuscript img.ProseMirror-separator {
+  display: inline !important;
+  border: 0 !important;
+  margin: 0 !important;
+}
+
+.oc-manuscript .ProseMirror p.oc-manual-indent {
+  text-indent: 0;
+}
+
+/* Keep each paragraph in the editable document for native navigation and IME.
+   Remember measured heights as paragraphs leave the viewport. */
+.oc-manuscript.oc-large .ProseMirror > p {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 2lh;
+  contain-intrinsic-block-size: auto
+    max(1lh, calc(1lh * round(up, calc((var(--oc-length, 1) + 2) / var(--oc-cols, 36)), 1)));
+}
+
+.oc-manuscript.wm-soft {
+  --oc-current: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.oc-manuscript.wm-soft .ProseMirror > p {
+  border-radius: 0.24em;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--flow) var(--ease);
+}
+.oc-manuscript.wm-soft:not(.oc-large) :where(.ProseMirror) > p {
+  color: color-mix(in srgb, var(--ink) 90%, var(--muted));
+}
