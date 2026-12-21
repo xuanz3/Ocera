@@ -1,24 +1,25 @@
-# 安全与隐私
+# Security and privacy
 
-请向仓库所有者 [@xuanz3](https://github.com/xuanz3) 私下报告可能影响账号、原稿或设备访问的问题。使用双方已确认的私密渠道。不要把凭据、真实章节、数据库、备份、浏览器存储或网络抓包放进议题、拉取请求或工作流日志。
+Report suspected issues affecting manuscripts, account access or devices privately to [@xuanz3](https://github.com/xuanz3) through a mutually verified private channel. Keep credentials, real manuscripts, databases, backups, browser storage and network traces out of issues, pull requests and build logs.
 
-## 报告内容
+## What to include
 
-记录版本、系统、使用入口、影响范围和复现步骤。用全新浏览器配置和虚构项目验证。报告只需说明预期与实际结果，附去掉账号标识的错误码即可。若已发生数据丢失，先保留本机副本，暂停其他设备同步，避免重复写入。
+Provide the version, operating system, entry point, scope, expected result and observed behavior. Reproduce the issue with a fictional project in a fresh browser profile. Remove account identifiers from diagnostic messages. If data may already be missing, preserve the local copy and pause sync on other devices before trying to reproduce it.
 
-## 凭据处置
+## Responding to a problem
 
-| 情况 | 处置 |
+| Situation | Action |
 | --- | --- |
-| 设备丢失 | 用可信设备进入「账号与同步 → 登录设备与密钥」，移除丢失设备。已下载的本机稿件仍在原设备上。 |
-| 账号密钥暴露 | 在可信设备上更换密钥。先单独保存新密钥，再于十分钟内确认。核对设备列表和同步项目。 |
-| 邀请码泄露 | 管理员更换服务配置并重启，核查异常注册。既有账号保持有效。 |
-| 服务存储密钥或主机暴露 | 暂停对外访问，隔离受影响主机，核对快照与访问记录，在可信环境恢复并评估受影响的资料及通知范围。不要直接覆盖旧密钥。 |
+| Lost device | From a trusted device, open account settings and revoke the lost device. Copies already downloaded to that device remain there. |
+| Exposed sign-in key | Rotate the key on a trusted device. Save the replacement separately and confirm it within ten minutes. Review the device list and synced projects. |
+| Leaked invitation | Replace the invitation in the service configuration and apply the change. Review recent registrations. Existing accounts remain valid. |
+| Compromised host or storage key | Suspend external access, isolate the host and review logs and snapshots. Preserve the original key for recovery. Restore in a trusted environment and assess whose data may be affected. |
 
-## 数据边界
+## Data boundaries
 
-- 新登录会把可撤销的设备凭据保存在浏览器中。使用共享设备时，请使用独立系统账号和浏览器配置。退出登录会保留本机稿件。
-- 自托管模式由管理员保管存储密钥。服务进程可以读取同步内容。数据库中项目编号、版本、大小、时间和设备名称等元数据可见。
-- 撤回会阻止该项目再次上传。离线设备须等到下次成功同步时才会处理撤回。已导出文件和历史快照需要各自管理。
-- 本地私密项目不参与账号同步。清理浏览器数据或卸载应用前先核验设备直连迁移结果。
-- 维护以当前发布版本为准。升级前按[运维手册](docs/operations.md)备份并验证恢复流程。
+- A signed-in browser stores a revocable device credential. Use a separate operating system account and browser profile on shared computers. Signing out leaves local manuscripts intact.
+- The server operator controls the storage key. The running service can decrypt synced content. Project identifiers, revisions, sizes, timestamps and device names may be visible as metadata.
+- Withdrawal prevents future uploads under the same project ID. Offline devices process the withdrawal on their next successful sync. Exports and older backups have independent retention requirements.
+- Local private projects stay outside account sync. Verify a direct device transfer before clearing site data or uninstalling an app.
+
+Maintenance targets the latest release. Follow the [operations guide](docs/operations.md) to back up and test restoration before upgrading.

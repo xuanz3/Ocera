@@ -93,7 +93,7 @@ async function main() {
     assert.equal(await page.locator('form').count(), 1)
     assert.equal(await page.evaluate(() => window.submits), 0)
     assert.deepEqual(errors, [])
-    console.log('知情表单通过：340/768 px、模式切换、跨书获知、排除重复与回收站、未关联时安全默认、无隐式提交')
+    console.log('Knowledge rules passed on narrow screens and across books')
   } finally {
     await browser.close()
   }

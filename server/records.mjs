@@ -8,7 +8,7 @@ export const projectRef = (owner, id, rev) => JSON.stringify(['vault', owner, id
 const plain = { seal: (_, v) => v, open: (_, v) => v }
 
 function encrypted(key) {
-  if (!Buffer.isBuffer(key) || key.length !== 32) throw Error('需要 32 字节的数据库密钥')
+  if (!Buffer.isBuffer(key) || key.length !== 32) throw Error('The database key must be 32 bytes')
   return {
     seal(ref, value) {
       const iv = randomBytes(12)
@@ -30,21 +30,21 @@ function encrypted(key) {
 export function recordStore(db, key, { migrate = false, verifyOnly = false } = {}) {
   const marker = db.prepare("SELECT value FROM hub_meta WHERE name='key-check'").get()
   if (marker) {
-    if (!key) throw Error('打开此数据库需要密钥文件')
+    if (!key) throw Error('A key file is required to open this database')
     const codec = encrypted(key)
     try {
       if (codec.open('key-check', marker.value) !== 'Ocera/1') throw Error()
     } catch {
-      throw Error('密钥不匹配或数据库已损坏')
+      throw Error('The key does not match or the database is damaged')
     }
     return codec
   }
   if (!key) return plain
-  if (verifyOnly) throw Error('文件未加密，请检查密钥设置')
+  if (verifyOnly) throw Error('The file is unencrypted. Check your key settings')
   const codec = encrypted(key)
   atomic(db, () => {
     if (db.prepare('SELECT 1 FROM account UNION ALL SELECT 1 FROM vault LIMIT 1').get()) {
-      if (!migrate) throw Error('请先离线转换已有明文库')
+      if (!migrate) throw Error('Encrypt the existing plaintext database offline first')
       const profile = db.prepare('UPDATE account SET profile=? WHERE id=?')
       for (const { id, value } of db.prepare('SELECT id,profile AS value FROM account').all())
         profile.run(codec.seal(profileRef(id), value), id)

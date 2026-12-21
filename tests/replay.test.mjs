@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { replayBook, replayFrame } from '../src/replayModel.ts'
 import { sample } from './replay-data.mjs'
-test('章节截止不受倒叙影响，过滤删除、无来源和跨书事件，所有视角只读', () => {
+test('Replay cutoffs follow reading order and exclude deleted, detached and unrelated events', () => {
   const { p, at } = sample(),
     initial = structuredClone(p)
   const book = replayBook(p, 'a', at)
@@ -15,7 +15,7 @@ test('章节截止不受倒叙影响，过滤删除、无来源和跨书事件�
   assert.equal(replayBook(p, 'empty', at).chapters.length, 0)
   assert.deepEqual(replayFrame(book, -1, 'reader').events, [])
 })
-test('旧值按对应视角单独推演，未获知时连字段和引句都不泄露', () => {
+test('Previous facts are perspective-specific and hidden quotes remain private', () => {
   const { p, at } = sample()
   const book = replayBook(p, 'a', at)
   const reader = replayFrame(book, 1, 'reader')
@@ -32,14 +32,14 @@ test('旧值按对应视角单独推演，未获知时连字段和引句都不�
   assert.equal(later.events[0].source, 1)
   assert.deepEqual(replayFrame(book, 2, 'author').events[0].newlyKnown, ['读者'])
 })
-test('人物获知章是尚未开放的倒叙时，提前的世界时间不越过章序', () => {
+test('Flashbacks cannot reveal character knowledge ahead of chapter order', () => {
   const { p, at } = sample()
   p.events[1].reveals = [{ personId: 'w', chapterId: 'c3' }]
   const frame = replayFrame(replayBook(p, 'a', at), 1, { personId: 'w' })
   assert.equal(frame.events.length, 0)
   assert.equal(frame.facts[0].after, '水手')
 })
-test('一万章不读取正文或改动项目，空白缺失状态可回放', () => {
+test('Replaying 10000 chapters requires no manuscript reads or project mutations', () => {
   const { p } = sample()
   p.chapters = Array.from({ length: 10000 }, (_, i) => ({
     id: 'c' + i,
@@ -47,7 +47,7 @@ test('一万章不读取正文或改动项目，空白缺失状态可回放', ()
     title: '',
     people: [],
     get text() {
-      throw Error('不得读取未载入正文')
+      throw Error('Replay must skip unloaded text')
     },
   }))
   p.events = []

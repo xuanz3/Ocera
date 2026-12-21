@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { dictionary, formatProse, proof, renamed, revise } from '../src/prose.ts'
 
 const defaults = { spaces: true, blank: true, marks: true, indent: false }
-test('排版保留其他语言的段首与词间距，不碰小数、网址与书名中的英文', () => {
+test('Formatting preserves multilingual spacing, decimals, URLs and English titles', () => {
   const prose = '  Port  of Spain\n\tくもり  です\n3.14 https://ocera.invalid/no\n「북쪽 항구」\n《The Sea》'
   const result = formatProse(prose + '\n雾  散,船来了...\t\n\n\n归航!', defaults)
   assert.equal(result, prose + '\n雾散，船来了……\n\n归航！')
@@ -13,7 +13,7 @@ test('排版保留其他语言的段首与词间距，不碰小数、网址与�
     '  English\n　　大海\n\n　　“归航”',
   )
 })
-test('只应用勾选项，错位、只提示的项目不写回', () => {
+test('Only checked corrections with matching offsets are applied', () => {
   const original = '🌊“迫不急待,的的'
   const issues = proof(original)
   const selected = issues.filter((i) => i.source !== '的的')
@@ -21,7 +21,7 @@ test('只应用勾选项，错位、只提示的项目不写回', () => {
   assert.equal(revise('错位' + original, selected), '错位' + original)
   assert.equal(proof('《雾》「灯」“归航”').length, 0)
 })
-test('快捷词库同时保留人物别名、地点与作品的专名', () => {
+test('Quick terms include aliases, places and book-specific vocabulary', () => {
   const entries = dictionary(
     { people: [{ name: '林雾', id: '01', aliases: '小雾，阿雾、小雾' }], places: [{ id: '02', name: '雾港' }] },
     { terms: [{ kind: '技能', name: '潮汐', description: '退潮' }] },
@@ -33,7 +33,7 @@ test('快捷词库同时保留人物别名、地点与作品的专名', () => {
   assert.equal(entries[2].id, '01')
   assert.equal(entries[4].description, '退潮')
 })
-test('改名按章更新标题、正文、大纲和原文引用，保留其他章节和手动备注', () => {
+test('Renaming updates selected chapters and their references without changing manual notes', () => {
   const base = { id: 'a', title: '林雾的路', text: '林雾与林雾', outline: '林雾' }
   const link = { chapterId: 'a', quote: '林雾', note: '林雾' }
   const p = {

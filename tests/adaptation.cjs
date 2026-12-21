@@ -118,7 +118,7 @@ async function run(engine) {
     }
     await close()
     assert.equal(await read(), original)
-    console.log(engine.name(), '选段拆格、说话人、独立改编、参考图、移动与撤销通过')
+    console.log(engine.name(), 'Panel splitting, speakers, adaptation, art, moves and undo passed')
     if (isolated) {
       const server = isolated.httpServer
       const stopped = new Promise((resolve) => server.close(resolve))
@@ -151,7 +151,7 @@ async function run(engine) {
     assert.equal(await read(), original)
     await saved()
     if (!isolated) await ctx.setOffline(false)
-    console.log(engine.name(), '断网重开、原文定位、删改提示、重新定位与正文独立撤销通过')
+    console.log(engine.name(), 'Offline reopening, source checks, reattachment and independent undo passed')
     await hit('分支')
     await q('dialog input').first().fill('渡轮迟到')
     await q('[aria-label="分叉位置"]').selectOption('row')
@@ -186,7 +186,7 @@ async function run(engine) {
     await btn('确认删除')
     assert.equal(await byLabel('选择分镜话').locator('option').count(), 1)
     await close()
-    console.log(engine.name(), '指定段落分叉、分镜裁切、支线对照、正史隔离、切章与多话通过')
+    console.log(engine.name(), 'Scene forks, storyboard cuts, branch comparison and episode navigation passed')
     if (engine === chromium) {
       await hit('导入与备份')
       const [dl] = await Promise.all([
@@ -212,7 +212,7 @@ async function run(engine) {
       assert.equal(await byLabel('画面与动作').inputValue(), '雾港，船靠岸。')
       await q('.sb-image-options img').waitFor()
       await close()
-      console.log('普通项目备份、参考图逐字节还原与新副本导入通过')
+      console.log('Backup import and byte-exact reference images passed')
     }
     assert.deepEqual(errors, [])
     await ctx.close()
@@ -251,7 +251,7 @@ async function run(engine) {
     await b('编辑', m).tap()
     assert.equal(await m.locator('.sb-inspector textarea').first().inputValue(), '灯塔。')
     assert.deepEqual(errors, [])
-    console.log(engine.name(), '触屏、320px 窄屏与横竖屏预览通过')
+    console.log(engine.name(), 'Touch, 320 px and orientation checks passed')
   } finally {
     await browser.close()
     if (isolated?.httpServer.listening) await isolated.close()

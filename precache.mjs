@@ -30,7 +30,7 @@ async function collect(directory, prefix) {
 }
 
 await collect(dist, '/')
-if (!files.some(([url]) => url === '/index.html')) throw new Error('缺少 dist/index.html')
+if (!files.some(([url]) => url === '/index.html')) throw new Error('Missing dist/index.html')
 files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 const manifest = JSON.stringify(files)
 const worker = `// Close all open app windows to apply updates safely.
@@ -73,4 +73,4 @@ self.addEventListener('fetch', event => {
 `
 
 await writeFile(join(dist, 'sw.js'), worker)
-console.log(`已生成离线缓存清单，共 ${files.length} 个文件。`)
+console.log(`Offline manifest generated for ${files.length} files.`)

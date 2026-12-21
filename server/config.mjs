@@ -6,7 +6,8 @@ export const MiB = 1024 * 1024
 
 export function numberOption(raw, fallback, max) {
   if (raw === undefined) return fallback
-  if (!/^\d+$/.test(raw) || +raw < 1 || +raw > max) throw Error('服务配置中的整数超出范围')
+  if (!/^\d+$/.test(raw) || +raw < 1 || +raw > max)
+    throw Error('Integer outside the allowed range in the server configuration')
   return +raw
 }
 
@@ -14,9 +15,9 @@ export function readKey(path) {
   if (!path) return
   const info = statSync(path)
   if (!info.isFile() || info.size > 128 || (process.platform !== 'win32' && info.mode & 0o077))
-    throw Error('密钥文件需为仅所有者可读的普通文件')
+    throw Error('The key must be a regular file readable only by its owner')
   const data = readFileSync(path, 'utf8').trim()
-  if (!/^[a-f0-9]{64}$/i.test(data)) throw Error('密钥文件格式错误')
+  if (!/^[a-f0-9]{64}$/i.test(data)) throw Error('Invalid key file format')
   return Buffer.from(data, 'hex')
 }
 
@@ -27,7 +28,7 @@ export function settings(args = process.argv.slice(2), env = process.env) {
   const remote = env.OCERA_PUBLIC_ORIGIN
   const site = remote ? new URL(remote) : local
   if (remote && (site.protocol !== 'https:' || site.origin !== remote))
-    throw Error('外部入口必须是完整的 HTTPS 源，不含路径')
+    throw Error('The public origin must be an HTTPS origin without a path')
   const folder = join(
     env.LOCALAPPDATA ||
       env.XDG_DATA_HOME ||
@@ -48,7 +49,9 @@ export function settings(args = process.argv.slice(2), env = process.env) {
       !env.OCERA_INVITE?.trim() ||
       env.OCERA_INVITE.length < 16)
   )
-    throw Error('外部入口需要账号服务、持久数据库、密钥文件及至少 16 位邀请码')
+    throw Error(
+      'Public hosting requires the account service, a persistent database, a key file and an invitation code of at least 16 characters',
+    )
   return {
     site,
     local,

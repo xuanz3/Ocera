@@ -28,7 +28,7 @@ async function query(run, word, extra, ticket = 1) {
   return msg.hits
 }
 
-test('同章重复人名用 UTF-16 原始位置区分；跨章选择只改第 2 处并保持其他内容', async () => {
+test('Repeated names use UTF-16 offsets and replacements honor the selected occurrence', async () => {
   const run = await session()
   const [a, b] = await query(run, '林雾')
   assert.deepEqual([...a.ranges], [4, 6, 7, 9, 10, 12, 13, 15])
@@ -49,7 +49,7 @@ test('同章重复人名用 UTF-16 原始位置区分；跨章选择只改第 2 
   assert.equal(applyHits(chapters[1].text, b, selection, ''), '')
 })
 
-test('整词、大小写、中文标点和含符号字面文本保持各自语义', async () => {
+test('Word boundaries, case, Chinese punctuation and literal symbols remain distinct', async () => {
   const literal = '.*+?^{}$()|[]\\'
   const run = await session([
     { id: 'word', text: 'Cat cat 猫，cat! bobcat cats _cat cat1 CAT。' + literal + ' ' + literal },
@@ -65,7 +65,7 @@ test('整词、大小写、中文标点和含符号字面文本保持各自语�
   assert.deepEqual([...(await query(overlap, 'a a', { wholeWord: true }))[0].ranges], [3, 6])
 })
 
-test('章节及具体选项可以混合、取消和重选，不污染此前选择', async () => {
+test('Chapter and occurrence selection can be combined and reversed independently', async () => {
   const run = await session()
   const [a, b] = await query(run, '林雾')
   const all = allHits()
@@ -78,7 +78,7 @@ test('章节及具体选项可以混合、取消和重选，不污染此前选�
   assert.equal(selectedCount(toggleChoice(choice, a, 1), a), 4)
 })
 
-test('旧搜索请求、回收站、其他作品、未载入或被改动的正文均不能覆盖', async () => {
+test('Stale, trashed, foreign, unloaded and modified chapters cannot be overwritten', async () => {
   const run = await session()
   await query(run, '林雾')
   await query(run, '起', {}, 2)
@@ -103,7 +103,7 @@ test('旧搜索请求、回收站、其他作品、未载入或被改动的正�
   )
 })
 
-test('没有 Worker 时同样异步检索，多次快速查询只返回最新结果，销毁后不返回', async () => {
+test('Worker-free search returns only the latest result and stops after disposal', async () => {
   const client = bookSearchClient(chapters)
   const one = client.run({ kind: 'search', ticket: 1, options: options('林雾') })
   const two = client.run({ kind: 'search', ticket: 2, options: options('起') })
@@ -117,7 +117,7 @@ test('没有 Worker 时同样异步检索，多次快速查询只返回最新结
   assert.equal(await client.run({ kind: 'search', ticket: 3, options: options('起') }), undefined)
 })
 
-test('百万字高频词查询不复制摘要，全选模式仅保存个别排除项', async () => {
+test('A million-character search stores exclusions without copying every snippet', async () => {
   const rows = Array.from({ length: 10 }, (_, i) => ({ id: String(i), text: '甲乙'.repeat(50000) }))
   const run = await session(rows)
   const result = await query(run, '甲')

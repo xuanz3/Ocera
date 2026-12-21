@@ -59,7 +59,7 @@ function openBrowser() {
       ? ['rundll32.exe', 'url.dll,FileProtocolHandler']
       : [process.platform === 'darwin' ? 'open' : 'xdg-open']
   const child = spawn(tool, [...options, home.href], { stdio: 'ignore' })
-  child.on('error', () => console.warn('请在浏览器中打开', home.href))
+  child.on('error', () => console.warn('Open this address in your browser', home.href))
 }
 
 // Never direct the user's browser to an unrelated process occupying this port.
@@ -165,11 +165,13 @@ process.once('SIGTERM', shutdown)
 server.once('error', async (error) => {
   hub?.close()
   if (error.code === 'EADDRINUSE' && home.origin === local.origin && launch && (await alreadyRunning())) {
-    console.log('Ocera 已启动', home.href)
+    console.log('Ocera is running at', home.href)
     openBrowser()
     return
   }
-  console.error(error.code === 'EADDRINUSE' ? `端口 ${port} 已被占用，请检查已有服务。` : error.message)
+  console.error(
+    error.code === 'EADDRINUSE' ? `Port ${port} is in use. Check for another running instance.` : error.message,
+  )
   process.exitCode = 1
 })
 
@@ -180,11 +182,11 @@ if (
   )
 ) {
   server.listen(port, local.hostname, () => {
-    console.log('Ocera 本机访问地址', home.href)
+    console.log('Local Ocera address', home.href)
     if (launch) openBrowser()
   })
 } else {
   hub?.close()
-  console.error('缺少 dist/index.html，请先运行 npm run build。')
+  console.error('Missing dist/index.html. Run npm run build first.')
   process.exitCode = 1
 }

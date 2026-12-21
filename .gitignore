@@ -41,10 +41,13 @@ backups/
 *.bak
 
 # Local QA notes and captures from previous releases
-/0.*.md
-/P0-*.md
-/动效与性能验证.md
+/*.md
+!/README.md
+!/CHANGELOG.md
+!/SECURITY.md
+!/CONTRIBUTING.md
 /docs/*
-!/docs/*.md
-/docs/平台与迁移.md
+!/docs/operations.md
+!/docs/sync.md
+!/docs/cloudflare.md
 !/docs/screenshots/

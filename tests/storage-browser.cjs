@@ -125,7 +125,7 @@ async function inspect(page) {
   })
 }
 
-test('两个窗口基于同一版本同时保存，只有一份提交成功，旧版本也不能删除项目', async (t) => {
+test('Only one writer can commit a revision and stale clients cannot delete projects', async (t) => {
   const { page, tab, project } = await fixture(t)
   const tabs = [page, await tab()]
   assert.deepEqual(await load(page), { projects: [], rev: 0 })
@@ -148,7 +148,7 @@ test('两个窗口基于同一版本同时保存，只有一份提交成功，�
   assert.deepEqual(await load(await tab()), { projects: [drafts[winner]], rev: 2 })
 })
 
-test('最后一次写入成功后中止事务，版本、正文、历史和附件全部回滚，随后可以重试', async (t) => {
+test('Aborting the final write rolls back revisions, text, history and attachments', async (t) => {
   const { page, project } = await fixture(t)
   await save(page, project, 0)
   const before = await inspect(page)
@@ -182,7 +182,7 @@ test('最后一次写入成功后中止事务，版本、正文、历史和附�
   assert.deepEqual(await load(page), { projects: [project], rev: 2 })
 })
 
-test('首版、连续输入、全书替换、手动快照、恢复与回收站按章保留历史', async (t) => {
+test('Chapter history survives typing, replacements, snapshots, restoration and trash', async (t) => {
   const { page, project } = await fixture(t)
   const [first, second] = project.chapters
   await save(page, project, 0)
@@ -215,7 +215,7 @@ test('首版、连续输入、全书替换、手动快照、恢复与回收站�
   assert.deepEqual(await load(page), { projects: [project], rev: 7 })
 })
 
-test('连续保存只保留最新 30 份旧稿，顺序从新到旧', async (t) => {
+test('Continuous saves retain the latest 30 snapshots in reverse chronological order', async (t) => {
   const { page, project } = await fixture(t)
   await page.evaluate(async (data) => {
     let rev = await store.saveProject(data, 0)
@@ -232,7 +232,7 @@ test('连续保存只保留最新 30 份旧稿，顺序从新到旧', async (t) 
   assert.equal((await load(page)).projects[0].chapters[0].text, '35')
 })
 
-test('升级旧库保留历史和原图，增量保存跳过未变的章节与图片，删除仅影响指定项目', async (t) => {
+test('Migration preserves history and images and skips unchanged chapters during saves', async (t) => {
   const { page, tab, project } = await fixture(t)
   const other = { ...structuredClone(project), id: 'p12', private: true }
   const original = { date: 1, title: '旧题', text: '旧文' }
@@ -296,7 +296,7 @@ test('升级旧库保留历史和原图，增量保存跳过未变的章节与�
   assert.deepEqual(await load(page), { projects: [other], rev: 11 })
 })
 
-test('第二版数据库按章补建字数索引，保留空章和未加载的正文', async (t) => {
+test('Version 2 migration indexes character counts while preserving unloaded chapters', async (t) => {
   const { page, project } = await fixture(t)
   const p = { ...project, people: [], places: [], cover: '/images/harbor.webp' }
   p.chapters = p.chapters.map((ch) => ({ ...ch, people: [], placeId: '' }))
@@ -342,7 +342,7 @@ test('第二版数据库按章补建字数索引，保留空章和未加载的�
   assert.deepEqual(await load(page), { projects: [p], rev: 14 })
 })
 
-test('百万字作品启动仅读取当前章与原文引用，后台连续保存、切换与导出均保留完整正文', async (t) => {
+test('A million-character book loads referenced chapters on demand and exports all text', async (t) => {
   const { page, project } = await fixture(t)
   const report = await page.evaluate(async (p) => {
     p.books.push({ id: 'other', title: '外传' })
@@ -426,7 +426,7 @@ test('百万字作品启动仅读取当前章与原文引用，后台连续保�
   assert.equal(page.workers().length, 1)
 })
 
-test('两个窗口各自改稿后保留两个完整版本，冲突副本没有空白占位章节', async (t) => {
+test('Concurrent edits preserve complete drafts in both conflict copies', async (t) => {
   const { page, tab, project } = await fixture(t)
   await save(page, project, 0)
   const second = await tab()
@@ -448,7 +448,7 @@ test('两个窗口各自改稿后保留两个完整版本，冲突副本没有�
       const copy = await lib.resolveConflict()
       return { conflict: error.message, id: copy.id }
     }
-    throw Error('没有检测到并发写入')
+    throw Error('No concurrent writes detected')
   })
   assert.match(result.conflict, /窗口/)
   assert.notEqual(result.id, project.id)
@@ -464,7 +464,7 @@ test('两个窗口各自改稿后保留两个完整版本，冲突副本没有�
   )
 })
 
-test('导入后按需读章，浏览器禁用 Worker 时仍能保存与导出', async (t) => {
+test('Imports load chapters on demand and still save and export without workers', async (t) => {
   const { page, project } = await fixture(t)
   const result = await page.evaluate(async (data) => {
     window.Worker = class {
@@ -498,7 +498,7 @@ test('导入后按需读章，浏览器禁用 Worker 时仍能保存与导出', 
   assert.deepEqual(saved.chapters, result.project.chapters)
 })
 
-test('跨窗口只广播版本号，恢复时仅读取本窗口当前章和新引用，保留另一个窗口的导航', async (t) => {
+test('Cross-window updates broadcast revisions only and preserve independent navigation', async (t) => {
   const { page, tab, project } = await fixture(t)
   await save(page, project, 0)
   const reader = await tab()
@@ -560,7 +560,7 @@ test('跨窗口只广播版本号，恢复时仅读取本窗口当前章和新�
   assert.equal((await load(page)).projects[0].chapters[1].text, '已接续编辑')
 })
 
-test('恢复时跳过有草稿、对话框、输入焦点或刚发生交互的窗口，无广播也可安全刷新', async (t) => {
+test('Idle refresh avoids active drafts, dialogs, focused inputs and recent interactions', async (t) => {
   const { page, tab, project } = await fixture(t)
   await save(page, project, 0)
   const reader = await tab()
@@ -628,7 +628,7 @@ test('恢复时跳过有草稿、对话框、输入焦点或刚发生交互的�
   )
 })
 
-test('未提交草稿阻止直接离开，写入失败后应急备份按项目取最新排队稿并补齐正文', async (t) => {
+test('Uncommitted drafts block exit and emergency exports use the latest queued version', async (t) => {
   const { page, project } = await fixture(t)
   await save(page, project, 0)
   await save(page, { ...project, id: 'private', private: true }, 1)
@@ -665,7 +665,7 @@ test('未提交草稿阻止直接离开，写入失败后应急备份按项目�
   })
 })
 
-test('另一页删除后必须主动确认，救援副本仅保留可读章节且始终私密', async (t) => {
+test('Remote deletion requires confirmation and rescue copies remain private', async (t) => {
   const { page, tab, project } = await fixture(t)
   project.clues = [{ id: 'q', title: '伏笔', note: '', chapterId: 'c2', quote: '' }]
   await save(page, project, 0)

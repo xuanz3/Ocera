@@ -187,7 +187,7 @@ async function probe(page, text, calibrate = false) {
   )
   await pause(400)
   const { keys, timings, longTasks, drops } = await page.evaluate(() => window.finishProbe())
-  assert.equal(drops, 0, 'Event Timing 缓冲发生丢弃，本轮不能估算快速键')
+  assert.equal(drops, 0, 'Event Timing dropped entries. Cannot estimate fast keys for this run.')
   assert.equal(keys.length, text.length)
   assert.equal(keys.map((k) => k.key).join(''), text)
   assert.equal(keys.map((k) => k.text).join(''), text)
@@ -198,7 +198,7 @@ async function probe(page, text, calibrate = false) {
   for (const e of timings) {
     const stamp = e.name === 'keydown' ? 'down' : 'before'
     const matches = keys.filter((k) => Math.abs(k[stamp] - e.at) < 0.25)
-    assert.equal(matches.length, 1, 'Event Timing 时间戳未能唯一对应按键')
+    assert.equal(matches.length, 1, 'Expected exactly one keystroke per Event Timing timestamp')
     assert.equal(matches[0][e.name + 'Ms'], undefined)
     matches[0][e.name + 'Ms'] = e.duration
   }
@@ -236,18 +236,24 @@ async function calibrate() {
       fast.map((k) => k.rafMs),
       0.5,
     )
-    assert.ok(slow.rafMs >= 79 && slow.rafMs > fastMedian + 40, 'rAF 探针未能分辨 80 ms 校准延迟')
+    assert.ok(
+      slow.rafMs >= 79 && slow.rafMs > fastMedian + 40,
+      'The rAF probe missed the 80 ms calibration delay',
+    )
     for (const field of ['keydownMs', 'beforeinputMs']) {
-      assert.ok(slow[field] >= 76 && slow[field] > paintStats(fast, field).p50[1] + 32, '绘制计时校准失败')
+      assert.ok(
+        slow[field] >= 76 && slow[field] > paintStats(fast, field).p50[1] + 32,
+        'Paint timing calibration failed',
+      )
     }
-    assert.ok(data.longTasks.maxMs >= 79, '长任务探针校准失败')
+    assert.ok(data.longTasks.maxMs >= 79, 'Long task calibration failed')
     assert.ok(data.raw.every((k) => [k.keydownMs, k.beforeinputMs].every((v) => v == null || v % 8 === 0)))
     console.log(
-      '独立校准通过，正常键 rAF P50 ' +
+      'Calibration passed. Normal rAF P50 ' +
         fastMedian +
-        ' ms，额外阻塞 80 ms 的键为 ' +
+        ' ms, with 80 ms of additional work ' +
         slow.rafMs +
-        ' ms，keydown 绘制报告 ' +
+        ' ms, keydown paint report ' +
         slow.keydownMs +
         ' ms',
     )
@@ -277,7 +283,7 @@ async function caret(page, line) {
       r.bottom > box.bottom ||
       r.height === 0
     )
-      throw Error('输入位置不在可见段落内')
+      throw Error('The input position is outside the visible paragraphs')
     return {
       paragraph: line + 1,
       top: Math.round(r.top),
@@ -290,7 +296,7 @@ async function verify(page, expected) {
   const actual = await page
     .locator('.ProseMirror')
     .evaluate((e) => Array.from(e.children, (p) => p.textContent).join('\n'))
-  assert.ok(actual === expected, '可见章节正文校验失败，存在漏字或乱序')
+  assert.ok(actual === expected, 'The visible chapter contains missing or reordered characters')
 }
 
 async function bench(name, options) {
@@ -307,13 +313,13 @@ async function bench(name, options) {
     const coldShell = await editorReady(initial)
     const launchToShellMs = round(performance.now() - started)
     const script = await initial.evaluate(() => document.querySelector('script[type=module]')?.src)
-    assert.ok(script?.includes('/assets/'), '请使用生产构建')
+    assert.ok(script?.includes('/assets/'), 'Use a production build')
     await initial.waitForFunction(() => !!navigator.serviceWorker.controller)
     const body = await files(initial)
     await initial.evaluate(watchEditor, { event: 'change', title: chapters[0].title })
     await body
       .locator('input[type=file]')
-      .setInputFiles({ name: '百万字基准.txt', mimeType: 'text/plain', buffer: manuscript })
+      .setInputFiles({ name: 'Million-character benchmark.txt', mimeType: 'text/plain', buffer: manuscript })
     const txtImport = await editorReady(initial)
     await verify(initial, chapters[0].text)
     await initial.close()
@@ -354,23 +360,23 @@ async function bench(name, options) {
       runs.push({ chapter: chapter + 1, position, ...data })
       console.log(
         name +
-          ' 第' +
+          ' chapter ' +
           (chapter + 1) +
-          '章第' +
+          ', paragraph ' +
           (line + 1) +
-          '段，' +
+          ', ' +
           samples +
-          ' 键，rAF P50 / P95 ' +
+          ' keystrokes, rAF P50 / P95 ' +
           data.rafMs.p50 +
           ' / ' +
           data.rafMs.p95 +
-          ' ms，keydown 到绘制 P50 / P95 ' +
+          ' ms, keydown to paint P50 / P95 ' +
           JSON.stringify(data.keydownPaintMs.p50) +
           ' / ' +
           JSON.stringify(data.keydownPaintMs.p95) +
-          ' ms，未上报 ' +
+          ' ms, unreported ' +
           data.keydownPaintMs.unreported +
-          '，长任务 ' +
+          ', long tasks ' +
           data.longTasks.count,
       )
     }
@@ -391,11 +397,11 @@ async function bench(name, options) {
     expected.forEach((c, i) =>
       assert.ok(
         c.title === saved[i].title && c.text === saved[i].text,
-        '重开后备份校验失败，第 ' + (i + 1) + ' 章不一致',
+        'Backup verification failed after reopening chapter ' + (i + 1),
       ),
     )
     assert.deepEqual(errors, [])
-    console.log(name + ' 重开后 10 章备份逐字一致，无漏字。启动阶段 ms ' + JSON.stringify(startup))
+    console.log(name + ' reopened all ten chapters without data loss. Startup in ms ' + JSON.stringify(startup))
     return {
       name,
       chrome: browser.version(),
@@ -414,14 +420,14 @@ async function bench(name, options) {
 async function run() {
   const method = {
     manuscript:
-      '10 章，各 1000 段 × 100 非空白字符，标题及换行另计。每处连续输入小写英文字母，不模拟真实手机或输入法。',
+      '10 chapters of 1000 paragraphs with 100 non-space characters each, excluding headings and newlines. Each run types lowercase English letters. Physical devices and IMEs are outside this benchmark.',
     startup:
-      '每个视口独立冷启 Chrome 进程。冷启动为空白资料库的首次示例，TXT 从文件 change，已有百万字稿重开使用同一临时资料库及 SW，按需打开第六章从目录 click。domMs 到编辑器 DOM 出现，twoFramesMs 到第二个 rAF。每阶段单次观察。',
-    raf: '捕获阶段 beforeinput 回调起点至下一次 requestAnimationFrame 回调内 performance.now()，仅绘制前代理，不是实际呈现。',
+      'Each viewport uses a fresh Chrome process. Measure the first example in an empty library, TXT import from the file change event, reopening the same temporary library with its service worker, and chapter six from a click in the outline. Record editor DOM readiness and the second animation frame once per stage.',
+    raf: 'Time from the capturing beforeinput handler to performance.now() in the next animation frame. This measures work before the frame is displayed.',
     paint:
-      'PerformanceEventTiming，按时间戳一一匹配 keydown、beforeinput。门槛 16 ms，上报以 8 ms 舍入，按 ±4 ms 区间，未上报键按 [0,16] ms 保守计入。每个分位为全部按键上下界各自的最近秩，不对慢键子集求分位。校准失败或缓冲丢弃即停止。',
+      'Match keydown and beforeinput events by timestamp. Event Timing reports durations above the 16 ms threshold in 8 ms increments. Use ±4 ms for reported events and [0,16] ms for others. Compute nearest-rank percentiles for both bounds across all keys. Abort if calibration fails or entries are dropped.',
     tasks:
-      'PerformanceLongTaskTiming，统计与首个 keydown 至最后一键 rAF 区间相交的 ≥50 ms 任务，后续任务另列。未启用 CPU 或网络节流。',
+      'Count long tasks of at least 50 ms that overlap the first keydown through the final animation callback. Report later tasks separately. CPU and network throttling are disabled.',
   }
   const env = {
     url: url.href,
@@ -436,22 +442,22 @@ async function run() {
   }
   console.log(JSON.stringify({ method, env }, null, 2))
   const calibration = await calibrate()
-  const desktop = await bench('桌面', { viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 })
-  const phone = await bench('手机视口', {
+  const desktop = await bench('Desktop', { viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 })
+  const phone = await bench('Mobile viewport', {
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
     deviceScaleFactor: 2,
   })
-  console.log('Chrome ' + desktop.chrome + '，构建 ' + desktop.script)
+  console.log('Chrome ' + desktop.chrome + ', build ' + desktop.script)
   if (process.env.OCERA_BENCH_OUT) {
     const name = process.env.OCERA_BENCH_OUT
-    assert.ok(name === path.basename(name) && name.endsWith('.json'), 'OCERA_BENCH_OUT 只接受 JSON 文件名')
+    assert.ok(name === path.basename(name) && name.endsWith('.json'), 'OCERA_BENCH_OUT must be a JSON filename')
     const dir = path.resolve(__dirname, '../test-results/benchmarks')
     await mkdir(dir, { recursive: true })
     const file = path.join(dir, name)
     await writeFile(file, JSON.stringify({ method, env, calibration, desktop, phone }, null, 2) + '\n')
-    console.log('已保存 ' + file)
+    console.log('Saved ' + file)
   }
 }
 run().catch((err) => {

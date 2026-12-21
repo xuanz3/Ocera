@@ -21,7 +21,7 @@ async function test(engine) {
     await Promise.race([
       once(server.stdout, 'data'),
       once(server, 'exit').then(() => {
-        throw Error('测试端口不可用')
+        throw Error('Test port unavailable')
       }),
     ])
     browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {})
@@ -187,7 +187,7 @@ async function test(engine) {
     await b.click('退出登录')
     await b.b('登录').waitFor()
     assert.deepEqual(errors, [])
-    console.log('星球缩放、绘制、撤销、持久化、模拟、双端同步和撤回保稿通过')
+    console.log('Planet editing, undo, persistence, simulation, sync and withdrawal passed')
   } finally {
     await browser?.close()
     server.kill()

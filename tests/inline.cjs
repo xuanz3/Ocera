@@ -69,7 +69,7 @@ async function exercise(browser, url, automatic) {
       await press('Escape')
       assert.equal(await read(), initial)
       assert.ok(await editor.evaluate((el) => document.activeElement === el))
-      console.log('手动快捷键、候选切换、无匹配和取消不改稿')
+      console.log('Shortcuts, candidate changes, empty results and cancellation preserved drafts')
 
       await type('林')
       await noPop()
@@ -90,7 +90,7 @@ async function exercise(browser, url, automatic) {
       assert.equal(await read(), '林' + initial)
       await undo()
       assert.equal(await read(), initial)
-      console.log('手动回车只补全前缀，跨词插入保留原文，撤销重做边界独立')
+      console.log('Manual completion preserves text and independent undo boundaries')
 
       await home()
       await open()
@@ -117,7 +117,7 @@ async function exercise(browser, url, automatic) {
       assert.equal(await read(), '林雾' + initial)
       await undo()
       assert.equal(await read(), initial)
-      console.log('选词框组词回车不误选，提交后显式确认才插入')
+      console.log('Composition in term search required explicit confirmation')
 
       await home()
       await press('Shift+ArrowRight')
@@ -132,7 +132,7 @@ async function exercise(browser, url, automatic) {
       assert.equal(await read(), '雾港码头' + initial.slice(2))
       await undo()
       assert.equal(await read(), initial)
-      console.log('选中原文后选词仅替换该段，撤销还原原稿')
+      console.log('Term replacement affected only the selection and undo restored it')
     } else {
       await button('动效与输入')
       const toggle = page.getByRole('switch', { name: '专名自动提示', exact: true })
@@ -153,7 +153,7 @@ async function exercise(browser, url, automatic) {
       await suggestions.waitFor({ state: 'hidden' })
       await press('Shift+Tab')
       assert.equal(await read(), '林\n沈' + initial)
-      console.log('自动候选不抢焦点、回车、Tab 或 Shift+Tab')
+      console.log('Automatic suggestions preserved focus and normal Enter and Tab behavior')
 
       await home()
       const before = await read()
@@ -164,7 +164,7 @@ async function exercise(browser, url, automatic) {
       await undo()
       assert.equal(await read(), '许' + before)
       await noPop()
-      console.log('点击自动候选只补全一次，撤销保留已写前缀')
+      console.log('Automatic selection completed once and undo preserved the prefix')
 
       await home()
       const source = await read()
@@ -183,7 +183,7 @@ async function exercise(browser, url, automatic) {
       await page.reload()
       await editor.waitFor()
       assert.equal(await read(), '林雾' + source)
-      console.log('正文组词时隐藏候选，提交后提示，连续输入、保存和重开无重复')
+      console.log('Composition paused suggestions and reopening preserved committed text')
     }
     assert.deepEqual(errors, [])
   } finally {

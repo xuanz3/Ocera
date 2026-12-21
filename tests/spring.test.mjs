@@ -37,7 +37,7 @@ function tick(dt) {
   callbacks.forEach((fn) => fn(now))
 }
 const { spring, setMotion, strength, caretDistance } = await import('../src/motion.ts')
-test('光标在 45–70 毫秒内缓出，快速连续输入缩短跟随时间', () => {
+test('The caret eases out in 45 to 70 ms and follows faster input more closely', () => {
   assert.equal(caretDistance(0, 0), 1)
   assert.equal(caretDistance(0, 22.5), 0.125)
   assert.ok(caretDistance(0, 44) > 0)
@@ -47,7 +47,7 @@ test('光标在 45–70 毫秒内缓出，快速连续输入缩短跟随时间',
   assert.ok(caretDistance(25, 24) < caretDistance(130, 24))
 })
 
-test('60、90、120、144 和 240 Hz 在相同时间到达相同位置', () => {
+test('Motion reaches the same position at 60, 90, 120, 144 and 240 Hz', () => {
   const positions = []
   for (const hz of [60, 90, 120, 144, 240]) {
     const motion = spring(() => {})
@@ -66,7 +66,7 @@ test('60、90、120、144 和 240 Hz 在相同时间到达相同位置', () => {
   assert.ok(Math.max(...positions) - Math.min(...positions) < 1e-10)
   assert.equal(frames.size, 0)
 })
-test('弹簧反向时保持初始速度，只回调最后一个目标，静止后无帧任务', () => {
+test('Spring reversal preserves velocity and only the final target completes', () => {
   const done = [],
     motion = spring(() => {})
   motion.to(1, () => done.push(1))
@@ -80,7 +80,7 @@ test('弹簧反向时保持初始速度，只回调最后一个目标，静止�
   assert.equal(motion.position, 0)
   assert.equal(frames.size, 0)
 })
-test('从后台恢复不追赶旧帧，系统与应用减弱动态效果均直接就位', () => {
+test('Background tabs skip old frames and reduced motion settles immediately', () => {
   const motion = spring(() => {})
   motion.to(1)
   tick(1000)

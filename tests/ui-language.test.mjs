@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync, readdirSync } from 'node:fs'
 import { localize } from '../localize.mjs'
-test('五语界面覆盖静态文案，正文和无值选单保留原始数据', () => {
+test('Five locales cover static labels without translating manuscripts or unvalued options', () => {
   const keys = new Set()
   for (const file of readdirSync('src').filter((name) => name.endsWith('.tsx'))) {
     localize(readFileSync('src/' + file, 'utf8'), file, (key) => keys.add(key))

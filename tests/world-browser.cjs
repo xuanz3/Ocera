@@ -85,7 +85,9 @@ async function run() {
     assert.equal(await p.getByLabel('获知章节 1', { exact: true }).inputValue(), 'ch5')
     assert.ok(await q('.oc-knowledge').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
     assert.deepEqual(errors, [])
-    console.log('通过　人物档案搜存、读者延迟揭示、人物仍知情、侧栏切章、回放原文、离线重开及 340px 窄屏')
+    console.log(
+      'Profiles, delayed reveals, character knowledge, replay, offline reopening and 340 px layout passed',
+    )
   } finally {
     await b.close()
   }

@@ -1,59 +1,58 @@
-# Ocera 网页版部署
+# Deploy Ocera on Cloudflare Workers
 
-## 从 GitHub 发布
+One Worker serves the editor, downloadable apps and account API on the same origin. A SQLite-backed Durable Object stores accounts and synced projects. The Wrangler configuration includes the binding and initial migration. No separate Pages site, D1 database or R2 bucket is required.
 
-1. 在 [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) 点击 Create application，选择 GitHub。只需授权访问 Ocera 私有仓库。
-2. 选择仓库，按下表填写 Workers 项目配置并点 Save and Deploy。网站和安装包将公开。初次部署尚未配置密钥时，账号接口返回 503，直到下一步完成。
-3. 打开 Worker 的 Settings → Variables and Secrets → Add。类型选择 Secret，在同一份变更中分别填写下方两项，最后点 Deploy。构建环境中的变量仅在构建时可用。
+## Connect GitHub
 
-| 项目 | 值 |
+1. Open [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages), select **Create application** and choose **GitHub**. Select `xuanz3/Ocera`. Access to this repository is sufficient.
+2. Configure the production build as shown below. Select **Save and Deploy**. The site and packages will be public. Until the next step is complete, the account API returns HTTP 503.
+3. In the Worker, open **Settings → Variables and Secrets → Add**. Choose **Secret** and enter both runtime secrets. Select **Deploy**. Build variables alone are available only to the build process.
+
+| Setting | Value |
 | --- | --- |
-| Worker 名称 | `ocera` |
+| Worker name | `ocera`, matching `wrangler.jsonc` |
 | Production branch | `cloudflare` |
-| Root directory | 仓库根目录，保留默认值 |
+| Root directory | Repository root |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
-| 非生产分支预览 | 建议关闭 |
+| Preview branches | Disable unless using isolated test data |
 
-| 运行时 Secret | 内容 |
+| Runtime secret | Value |
 | --- | --- |
-| `OCERA_CREATOR_CODE` | 供受邀作者注册和兑换的邀请福利码 |
-| `OCERA_STORAGE_KEY` | 32 字节随机数的 64 位十六进制字符串。更新时必须继续使用原值 |
+| `OCERA_CREATOR_CODE` | An invitation code of 8 to 128 characters, used for registration and rewards. |
+| `OCERA_STORAGE_KEY` | 32 random bytes encoded as 64 hexadecimal characters. Preserve the original value for upgrades. |
 
-若已有部署目录，直接从本机的 `.ocera-secrets.json` 复制同名值，不带引号。密钥只保存在本机安全位置及 Worker 的 Secret 中。不要写入源码、构建命令或公开页面。
+If you have a local deployment kit, copy each value from its private `.ocera-secrets.json` file without the surrounding quotation marks. Keep a secure backup outside the repository. Losing the storage key may make existing projects unreadable. Keep credentials out of build commands, the source tree and `dist`.
 
-仓库的 `download/packages` 已包含与 `download/catalog.json` 一一对应的发布文件。构建时自动校验哈希值和大小，全程无需 GitHub 下载令牌。连接后，推送至生产分支会触发自动部署。可在 Worker 的 Settings → Build 管理触发条件。详见 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)、[构建配置](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) 与 [运行时密钥](https://developers.cloudflare.com/workers/configuration/secrets/)。
+The [package catalog](../download/catalog.json) records the size and SHA-256 checksum of each file in `download/packages`. A clean build verifies all six packages. No GitHub download token is needed. After connecting the repository, production branch pushes can deploy automatically. Review triggers under **Settings → Build**.
 
-## 通过本机部署包发布
+See [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [build configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and [runtime secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
 
-1. 在访达打开 Ocera-Cloudflare-0.9.1 文件夹。确认 Cloudflare 账号中没有其他用途的同名 Worker。首次部署若需要改名，用纯文本编辑器修改 wrangler.jsonc 第一项 name。默认名为 ocera。
-2. 双击「部署 Ocera.command」。浏览器打开 Cloudflare 后，登录自己的账号，允许 Wrangler 部署。若首次使用 Workers 提示设置 workers.dev 子域名，按提示选择一次即可。
-3. 回到终端，核对账号和站点，输入 y 并回车。若有多个账号，按提示选择。等待出现 https://ocera.你的子域.workers.dev 形式的地址。使用该地址登录、同步，分享地址末尾加 /download/ 的链接供下载。
+## Verify the deployment
 
-脚本需要 Node.js 24 或更新版本、网络及 Cloudflare 账号。它会先核对六份安装文件与静态网页清单。发布时由 [Wrangler](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy) 将网页、账号服务和两个 Secret 一并配置。首次部署会自动创建 SQLite Durable Object。无需另建 Pages、D1、R2 或数据库表。详见 [Workers 静态资源](https://developers.cloudflare.com/workers/static-assets/) 和 [登录授权](https://developers.cloudflare.com/workers/wrangler/commands/general/#login)。
+Start with the Worker address shown in the dashboard.
 
-**私下保管部署目录中的 .ocera-secrets.json。** 按 Command + Shift + . 可在访达显示隐藏文件。请备份到密码管理器等安全位置，勿分享整个目录或上传到 GitHub，勿移入 dist。OCERA_STORAGE_KEY 用于读取已保存的资料，更换或遗失可能导致账号和作品无法读取。OCERA_CREATOR_CODE 是可以单独更换的邀请福利码。程序不会自动迁移这台 Mac 的账号或稿件。
-
-## 验收
-
-| 在站点地址后添加 | 预期结果 |
+| Path | Expected result |
 | --- | --- |
-| /readyz | 显示 {"ok":true}，表示账号存储可用 |
-| /#/account/cloud | 创建账号并妥善保存只显示一次的登录密钥，检查创始作者徽章和 128 MiB 配额 |
-| /download/ | 测试当前设备的下载按钮，核对 SHA-256 清单 |
-| / | 进入写作台。在另一台设备使用同一网址和登录密钥，开启同步后用测试作品验证 |
+| `/readyz` | HTTP 200 and `{"ok":true}` once account storage is available. |
+| `/#/account/cloud` | Register a test account and save the sign-in key. Check the founding author badge and 128 MiB quota. |
+| `/download/` | Select a build for the current platform and verify its SHA-256 digest. |
+| `/` | Open the editor. Sign in on another device using the same site and test sync with a fictional project. |
 
-网页版为 0.9.1，公开下载的是 0.9.0 本机测试版。macOS 版尚未公证，Windows 版未签名，Android APK 使用测试签名。iPhone 和 iPad 请在 Safari 打开网页版并选择「分享 → 添加到主屏幕」。iOS 开发包仅供测试。普通项目可从原网站导出后，在新网址导入。私密项目仅支持设备直连迁移。自动同步适用于同一站点的网页版，需作者开启。服务器可读取同步的作品，建议保留本地备份。
+The 0.9.1 web app distributes 0.9.0 local-only apps. See the [platform notes](../native/README.md) for signing limitations. For iPhone and iPad, open the web app in Safari and choose **Share → Add to Home Screen**.
 
-## 邀请和容量
+Changing the site address creates a separate browser library. Export and import ordinary projects or transfer private projects directly between devices. Existing local accounts do not automatically move to the server. The running service can read synced projects.
 
-默认仅凭邀请注册，受邀作者自动领取徽章和双倍个人配额。若要开放普通注册，把 wrangler.jsonc 的 OCERA_REQUIRE_INVITE 从字符串 "true" 改成 "false" 后重新部署。普通账号有 64 MiB，在「账号与同步 → 兑换邀请码」也可升级为 128 MiB。同一账号不能叠加，改码不会收回已领取的权益。邀请码供多位作者注册，不能作为登录密钥。
+## Invitations and limits
 
-此配置面向小范围测试，最多 100 个账号，每个同步项目最多 6 MiB，全站项目合计上限 512 MiB。个人配额是使用上限，所有账号共享站点余量。静态安装包不计入同步空间。接近限制时请在 Cloudflare 控制台检查实际用量和错误。免费方案仍有请求数、计算时间和存储限制，详见 [Workers 限制](https://developers.cloudflare.com/workers/platform/limits/) 与 [Durable Objects 用量](https://developers.cloudflare.com/durable-objects/platform/pricing/)。
+Registration requires an invitation by default. Invited authors receive the founding author badge and a personal limit of 128 MiB. To enable ordinary 64 MiB accounts, set `OCERA_REQUIRE_INVITE` to the string `"false"` in `wrangler.jsonc` and redeploy. Existing authors can redeem a code in account settings. Rewards do not stack. Changing the code leaves previous grants intact.
 
-## 维护
+The configuration allows up to 100 accounts, 6 MiB per synced project and 512 MiB across the site. Personal quotas share the remaining site capacity. Installer files are separate. Check [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Durable Objects usage](https://developers.cloudflare.com/durable-objects/platform/pricing/) before expanding access.
 
-- 同一版本重新部署时再次双击启动脚本。保持同一账号、Worker 名、域名和存储密钥。换版本时请把原 .ocera-secrets.json 安全复制到新部署目录，保留仅所有者可读写的权限。
-- 只在本机检查时，在部署目录的终端执行 `./部署\ Ocera.command --check`。此选项不发布，也不登录。
-- 只有 dist 内的资源会公开。单独将 dist 拖进 Pages 只能提供静态页面，账号与同步需要运行 Worker。
-- 若要从源码重新打包，请在 Ocera 源码目录运行 `npm ci`。仓库已包含六个原生包，如需替换来源可设置 OCERA_RELEASE_DIR。随后运行 `npm run build`、`npm run bundle:cloudflare -- ../新的部署目录`。打包工具拒绝覆盖已有目录，也不会复制生产密钥。已有站点使用原密钥文件。全新站点才可新建该 JSON 文件，包含 OCERA_STORAGE_KEY（32 字节随机数的 64 位十六进制字符串）及 OCERA_CREATOR_CODE（8 至 128 字符），并设权限 600。
+## Optional Mac deployment kit
+
+From the `cloudflare` checkout, run `npm ci`, `npm run build` and `npm run bundle:cloudflare -- ../Ocera-deploy`. Choose a new output directory. The packager verifies the files and never copies production secrets.
+
+Place the two secrets in a private JSON object at `.ocera-secrets.json` in the kit directory. Restrict permissions to `0600`. Preserve both values on upgrades. Run `./Deploy\ Ocera.command --check` to validate locally. To publish manually, open the command file, authorize Wrangler in the browser and verify the account and Worker name before confirming.
+
+The kit uses [Wrangler deployment options](https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy) to publish the service, web assets and runtime secrets together. Back up the private file separately and keep the kit out of version control.

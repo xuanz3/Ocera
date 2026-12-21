@@ -91,7 +91,7 @@ async function run() {
     await host.addScriptTag({ content: js })
     assert.equal(await host.locator('.st-big').innerText(), '40')
     assert.deepEqual(errors, [])
-    console.log('通过　3 个独立浏览器上下文手动配对，合作冲刺进度一致，重载后仅保留本机统计')
+    console.log('Three paired clients shared sprint progress and kept statistics local after reload')
   } finally {
     await browser.close()
   }

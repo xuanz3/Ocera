@@ -5,7 +5,7 @@ import { pack, unpack, validateProject } from '../src/storage.ts'
 import { countEdit, chapterWords } from '../src/chapterCount.ts'
 import { applyJob, saveJob } from '../src/storageJobs.ts'
 
-test('增量计数和索引字数与非空白 Unicode 字符数一致', () => {
+test('Incremental and indexed counts match non-whitespace Unicode character counts', () => {
   const states = [
     '',
     '海🌊潮',
@@ -29,7 +29,7 @@ test('增量计数和索引字数与非空白 Unicode 字符数一致', () => {
   assert.equal(chapterWords({ text: '', deferred: { words: 2345 } }), 2345)
 })
 
-test('Worker 仅接收有变化的章节、顺序和字段，拒绝基于错误版本的增量', () => {
+test('Worker deltas include changed chapters, order and fields and reject stale revisions', () => {
   const project = sample()
   const base = { project, rev: 12 }
   const next = {
@@ -98,7 +98,7 @@ function envelope(project) {
   return JSON.stringify({ format: 'Ocera', version: 1, project, sha256 })
 }
 
-test('完整备份保留多语言正文、回收站、关系、分支来源与原图', async () => {
+test('Backups preserve multilingual text, trash, relationships, branch origins and original images', async () => {
   const original = sample()
   const json = await pack(original)
   const recovered = await unpack(json)
@@ -108,7 +108,7 @@ test('完整备份保留多语言正文、回收站、关系、分支来源与�
   assert.deepEqual(await unpack(json), original)
 })
 
-test('允许尚未建书的世界与不关联角色或章节的事件', async () => {
+test('Worlds may have no books and events may have no character or chapter', async () => {
   const project = {
     id: 'new',
     name: '世界',
@@ -124,14 +124,14 @@ test('允许尚未建书的世界与不关联角色或章节的事件', async ()
   assert.deepEqual(await unpack(await pack(project)), project)
 })
 
-test('私密项目可用于设备直连校验，但不能导出或导入备份', async () => {
+test('Private projects support direct transfer validation but block backup import and export', async () => {
   const project = { ...sample(), private: true }
   assert.equal(validateProject(project), project)
   await assert.rejects(pack(project), /私密/)
   await assert.rejects(unpack(envelope(project)), /私密/)
 })
 
-test('拒绝截断、未知版本、额外字段和正文或附件被改动的文件', async () => {
+test('Backups reject truncation, unknown versions, extra fields and modified content', async () => {
   const json = await pack(sample())
   await assert.rejects(unpack(json.slice(0, -1)))
   await assert.rejects(unpack(json.replace('"version":1', '"version":2')), /版本/)
@@ -140,7 +140,7 @@ test('拒绝截断、未知版本、额外字段和正文或附件被改动的�
   await assert.rejects(unpack(json.replace('/images/port.webp', '/images/other.webp')), /校验失败/)
 })
 
-test('即使校验和正确，也拒绝重复编号、悬空引用和无效字段', async () => {
+test('Valid checksums cannot bypass duplicate IDs, dangling references or invalid fields', async () => {
   for (const mutate of [
     (p) => p.books.push({ ...p.books[0] }),
     (p) => {
@@ -189,7 +189,7 @@ test('即使校验和正确，也拒绝重复编号、悬空引用和无效字�
   }
 })
 
-test('拦截外链、路径穿越、可执行内容与伪造的图片数据', async () => {
+test('Image validation blocks external links, path traversal and executable payloads', async () => {
   for (const value of [
     'https://invalid.example/avatar.png',
     '//invalid.example/cover.webp',

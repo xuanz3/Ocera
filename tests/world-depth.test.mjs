@@ -33,7 +33,7 @@ function world() {
   })
   return p
 }
-test('档案和获知章可通过本机备份与双端增量恢复，旧版可省略新字段', async () => {
+test('Backups and deltas preserve profiles and reveal chapters with legacy compatibility', async () => {
   const p = world()
   const portable = await unpack(await pack(p))
   assert.deepEqual(portable.people, p.people)
@@ -50,7 +50,7 @@ test('档案和获知章可通过本机备份与双端增量恢复，旧版可�
   assert.doesNotThrow(() => validateProject(p))
   assert.equal(canSeeEvent(p, p.chapters[0], p.events[0], 'reader'), true)
 })
-test('知情记录拒绝缺失引用和重复规则，档案拒绝异常字段', () => {
+test('Knowledge records reject missing references and duplicate rules', () => {
   for (const patch of [
     (p) => (p.events[0].reveals[0].chapterId = 'removed'),
     (p) => (p.events[0].reveals[0].personId = 'missing'),
@@ -64,7 +64,7 @@ test('知情记录拒绝缺失引用和重复规则，档案拒绝异常字段',
     assert.throws(() => validateProject(p))
   }
 })
-test('分支剔除未来获知记录，不能自动变成读者默认可见，改档案不影响正史', () => {
+test('Branches exclude future reveals and isolate profile edits from the original', () => {
   const p = world(),
     [first, middle, last] = p.chapters
   const alt = validateProject(fork(p, middle, '岔路'))
@@ -76,7 +76,7 @@ test('分支剔除未来获知记录，不能自动变成读者默认可见，�
   assert.equal(p.people[0].profile[0].value, '东南')
   assert.deepEqual(withoutReveals(p.events[0], new Set([last.id])).reveals, [])
 })
-test('增删、重排和回收知情章节后即时重新推演，不泄露此前未知事实', () => {
+test('Changes to reveal chapters recompute knowledge without leaking earlier facts', () => {
   const p = world(),
     [first, middle, last] = p.chapters
   const known = () => replayFrame(replayBook(p, middle.bookId, middle), 1, 'reader', true)

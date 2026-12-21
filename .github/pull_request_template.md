@@ -1,11 +1,11 @@
-## 影响范围
+## Scope
 
-说明作者遇到的问题、这次改动后的行为和关联议题。
+What problem does the author encounter? Describe the new behavior and link any relevant issues.
 
-## 验证结果
+## Verification
 
-列出检查命令、设备、实际结果以及尚未覆盖的环境。界面变更请使用示例项目截图。
+List the checks you ran, the platforms you tested, the results and any gaps. Use a fictional project for screenshots.
 
-## 数据与回退
+## Data and rollback
 
-说明现有稿件、同步版本和旧客户端是否受影响。涉及迁移时列出备份、恢复及回退方式。
+Explain the impact on existing drafts, sync revisions and older clients. For migrations, include backup, restore and rollback steps.

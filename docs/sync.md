@@ -1,51 +1,51 @@
-# 账号与项目同步
+# Accounts and project sync
 
-写作台将编辑先保存到本机资料库。开启同步后，浏览器在前台检查本地修订号，等写入队列清空再交换已选项目。后台线程按项目组装快照。键入、翻章和撤销不依赖网络返回。
+Ocera saves edits in the local library first. When sync is enabled, the foreground [scheduler](../src/cloud.ts) waits for pending writes and checks revisions for the selected projects. A [worker](../src/cloud.worker.ts) prepares snapshots and image previews. Typing, chapter changes and undo remain available while a request is in flight.
 
-- [客户端调度](../src/cloud.ts)管理账号范围、项目版本、本机副本和重试。项目传输与图片处理在[工作线程](../src/cloud.worker.ts)完成。
-- [请求客户端](../src/hubClient.ts)与[服务入口](../hub.mjs)使用同源 JSON 请求。所有写操作在 SQLite 事务内校验身份和版本。
-- [项目存储](../server/vault.mjs)用账号与项目编号共同定位条目。用户身份来自验证通过的凭据。请求体不能指定数据所有者。
+The [client](../src/hubClient.ts) sends same-origin JSON to the [account service](../hub.mjs). The [vault](../server/vault.mjs) scopes each project to the authenticated account. SQLite transactions keep revision checks and writes together.
 
-## 请求约定
+## Requests
 
-向 `/api/ocera` 发送 `POST` 请求，正文为 UTF-8 编码的 JSON 对象，包含字符串字段 `action`。设置 `Content-Type: application/json`。除查询注册规则和注册外均通过 `Authorization: Bearer <token>` 提交凭据。禁止在 URL 中传递密钥。时间戳为 Unix 毫秒。
+Send a UTF-8 JSON object with a string `action` to `POST /api/ocera`. Set `Content-Type: application/json`. Authentication uses `Authorization: Bearer <token>` except for registration and registration policy. Never put credentials in URLs. Timestamps are Unix milliseconds.
 
-| 操作 | 其他请求字段 | 结果与约束 |
+| Action | Additional fields | Result |
 | --- | --- | --- |
-| `registration` | 无 | 返回是否需要邀请码及是否启用福利，不返回邀请码内容。 |
-| `register` | `name`、按配置提供 `invite` | 返回 `me` 和主密钥 `token`。主密钥只在创建时提供。 |
-| `connect` | `label` | 使用主密钥换取设备凭据 `token`、`expires` 和 `me`。 |
-| `state`、`profile` | 查询无参数，修改传 `name` 及可选的 `bio`、`color` | 返回 `me`，含账号编号与作者名。 |
-| `dashboard` | 无 | 返回作者资料、可用配额、已用字节、同步项目数和登录设备数。 |
-| `redeem` | `invite` | 使用福利码获得创始作者徽章和双倍同步配额。同一账号重复领取不叠加。 |
-| `sessions` | 无 | 返回当前设备编号 `current` 和有效设备列表 `devices`。 |
-| `removeSession`、`disconnect` | 移除其他设备传 `device`，退出本机无参数 | 旧设备凭据失效，本机稿件保留。 |
-| `prepareRotation` | `master` | 返回待确认密钥 `replacement` 和 `expires`。再次申请会替换上一次申请。 |
-| `confirmRotation` | `master`、`replacement` | 十分钟内确认，旧主密钥与其他设备凭据失效。用主密钥直接确认时清除全部设备会话。 |
-| `deleteAccount` | `master`、`confirm` | `confirm` 必须与当前账号编号一致。删除服务端账号、设备记录与同步副本。 |
-| `index` | 无 | 返回容量 `quota` 和 `files`，每个条目含 `id`、`rev`、`bytes`、`gone`。 |
-| `pull` | `id` | 返回已保存的 `project` 及版本 `rev`。 |
-| `push` | `id`、`base`、`project` | 校验编号、非私密状态、项目格式、容量和基准版本，成功返回下一版 `rev`。 |
-| `revoke` | `id` | 清除正文，保留 `gone=1` 的记录。重复调用返回同一撤回版本。 |
+| `registration` | None | Returns invitation requirements and the availability of rewards without disclosing the code. |
+| `register` | `name`, `invite` when required | Returns `me` and the sign-in key as `token`. Save the key immediately. |
+| `connect` | `label` | Exchanges a sign-in key for a device `token`, `expires` and `me`. |
+| `state`, `profile` | None for reads. Supply `name` and optional `bio` and `color` for edits. | Returns `me` with the account ID and pen name. |
+| `dashboard` | None | Returns the author profile, quota, used bytes, project count and device count. |
+| `redeem` | `invite` | Grants the founding author badge and double storage once per account. |
+| `sessions` | None | Lists active `devices` and the `current` device ID. |
+| `removeSession`, `disconnect` | `device` for another device, none for the current one | Revokes a device credential and preserves local drafts. |
+| `prepareRotation` | `master` | Returns `replacement` and `expires`. A new request supersedes the previous one. |
+| `confirmRotation` | `master`, `replacement` | Confirm within ten minutes. Invalidates the previous key and other device sessions. Confirming with the master credential clears all device sessions. |
+| `deleteAccount` | `master`, `confirm` | Requires the account ID as confirmation. Removes the server account, devices and synced copies. |
+| `index` | None | Returns `quota` and `files` with `id`, `rev`, `bytes` and `gone`. |
+| `pull` | `id` | Returns a saved `project` and its `rev`. |
+| `push` | `id`, `base`, `project` | Checks ownership, project ID, privacy, format, quota and base revision. Returns the new revision. |
+| `revoke` | `id` | Clears the content and retains a `gone=1` marker. Repeating the request returns the same withdrawal revision. |
 
-本机服务可用 `OCERA_CREATOR_CODE` 单独设置福利码。若另设 `OCERA_INVITE` 限制注册，则注册时需使用注册邀请码，登录后再兑换福利码。[Cloudflare 部署](cloudflare.md) 默认用同一个邀请码注册并领取福利。无论哪个客户端请求同步，配额均由服务端校验。
+The Node service can configure `OCERA_CREATOR_CODE` separately from `OCERA_INVITE`. If a separate registration code is required, use it to join, then redeem the reward code after signing in. [Cloudflare](cloudflare.md) uses one code for both by default. The server enforces the quota.
 
-设备凭据自签发起有效 90 天，每个账号保留最多 24 台设备。新增设备时先清除过期项，满额后淘汰最早签发的凭据。找不到主密钥时不能通过设备凭据重置主密钥。
+Device credentials last 90 days. An account can have 24 active devices. Adding a device clears expired entries and removes the oldest remaining session if necessary. A device credential alone cannot replace a lost sign-in key.
 
-## 冲突和撤回
+## Conflicts and withdrawals
 
-新项目首次上传时 `base=0`。两端从版本 1 同时写入，只有一端能提交版本 2。另一个请求收到 `409 revision_conflict`。客户端重新核对索引，两端都变更时先把本机稿保存为新编号的私密副本，再接收远端版本。上传响应丢失时也要先核对索引。
+A first upload uses `base=0`. If two devices start at revision 1, only one can commit revision 2. The other receives `409 revision_conflict` and checks the index again. When both copies changed, the client preserves local work as a new private project before accepting the remote revision. It also checks the index after losing an upload response.
 
-撤回与上传可以同时到达。先上传时，撤回紧接着清除正文。先撤回时，迟到的上传会收到 `410 withdrawn`。这也适用于第一次上传。若作者希望重新同步，需要新建普通项目。其他设备在下次成功同步时处理撤回，未上传的修改优先另存。常规本机删除不会主动发起远端撤回。
+If an upload finishes first, withdrawal immediately removes its content. If withdrawal wins, late uploads receive `410 withdrawn`, including a first upload that was in flight. Create a new ordinary copy to sync again. Other devices process withdrawals on their next successful sync and preserve unsent work. Deleting a local copy alone does not withdraw a synced project.
 
-## 失败处理
+## Failure handling
 
-失败响应含 `code` 和 `error`。程序按错误码分支，避免依赖提示文案。
+Branch on `code`. The `error` string is intended for display.
 
-- `401` 需要核对登录凭据。跨站请求、邀请码错误或私密项目上传会收到 `403`。
-- `409` 也用于项目数量上限和待确认密钥失效，分别处理 `project_limit` 和 `rotation_expired`。
-- `413 quota_exceeded` 时可对传输副本改用图片预览，原图留在本机。`413 body_limit` 表示单次请求超限。两者不可混用。
-- `422 invalid_project` 表示项目结构校验失败。保留原稿，检查应用版本和项目格式。
-- `429` 按 `Retry-After` 等待。连接中断后保留本机记录，网络恢复再同步。
+| Response | Handling |
+| --- | --- |
+| `401` or `403` | Check credentials, origin, invitation and project privacy. |
+| `409` | Distinguish a stale revision from `project_limit` or `rotation_expired`. |
+| `413` | Inspect `quota_exceeded`, `body_limit`, `project_too_large` or `site_full`. A smaller image preview can reduce the transfer size. Keep the original locally. |
+| `422 invalid_project` | Preserve the draft and check project format and app version. |
+| `429` | Respect `Retry-After`. Keep local changes until connectivity returns. |
 
-[并发回归测试](../tests/http.test.mjs)使用两台独立设备提交不同正文，再交错执行上传与撤回，检查最终版本和存储占用。有关备份、密钥和恢复，请参阅[运维手册](operations.md)。
+The [HTTP regression tests](../tests/http.test.mjs) cover two-device writes, withdrawals and storage accounting. See [operations](operations.md) for backups and recovery.

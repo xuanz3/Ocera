@@ -74,8 +74,8 @@ async function run() {
       assert.equal(await body(), expected + source)
       assert.deepEqual(errors, [])
       console.log(
-        touch ? '触控视口' : '桌面',
-        '通过 150 组连续中日韩组合输入，3 次跨自动保存窗口，离线刷新后核对',
+        touch ? 'Touch viewport' : 'Desktop',
+        '150 CJK compositions, three autosave intervals and offline reload passed',
         expected.length,
         '个新增字符',
       )

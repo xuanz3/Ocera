@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Trash2, Undo2, History } from 'lucide-react'
 import type { Chapter, Project } from './types'
-import { chapter, serial, size } from './story'
+import { chapterHeading, volumeHeading } from './headings'
+import { chapter, size } from './story'
 import { flush, put, chapterWords } from './library'
 import { differences, restoreHunk } from './historyDiff'
 import { BookSearchPanel, type JumpMatch } from './BookSearch'
@@ -10,12 +11,10 @@ import { getHistory } from './storage'
 import { Dialog, errorText, shortDate } from './ui'
 
 export function display(c: Chapter, i: number) {
-  return /^(第[^ ]{1,8}[章回节]|序$)/u.test(c.title)
-    ? c.title
-    : '第' + serial(i + 1) + '章' + (c.title ? '　' + c.title : '')
+  return chapterHeading(c.title, i + 1, '　')
 }
 export function volumeTitle(v: string, i: number) {
-  return /^第.{1,6}卷/.test(v) ? v : '第' + serial(i + 1) + '卷　' + v
+  return volumeHeading(v, i + 1)
 }
 type Props = {
   p: Project

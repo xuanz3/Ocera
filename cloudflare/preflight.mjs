@@ -5,14 +5,20 @@ import assert from 'node:assert/strict'
 
 const file = '.ocera-secrets.json'
 const info = statSync(file)
-assert.ok(info.isFile() && (process.platform === 'win32' || !(info.mode & 0o077)), '请将密钥文件的权限设为 600')
+assert.ok(
+  info.isFile() && (process.platform === 'win32' || !(info.mode & 0o077)),
+  'Set the permissions on the secrets file to 600',
+)
 const secrets = JSON.parse(readFileSync(file, 'utf8'))
-assert.ok(Object.keys(secrets).sort().join(',') === 'OCERA_CREATOR_CODE,OCERA_STORAGE_KEY', '密钥配置项不符')
-assert.ok(/^[0-9a-f]{64}$/i.test(secrets.OCERA_STORAGE_KEY), '存储密钥格式不正确')
+assert.ok(
+  Object.keys(secrets).sort().join(',') === 'OCERA_CREATOR_CODE,OCERA_STORAGE_KEY',
+  'Unexpected entries in the secrets file',
+)
+assert.ok(/^[0-9a-f]{64}$/i.test(secrets.OCERA_STORAGE_KEY), 'Invalid storage key format')
 const code = secrets.OCERA_CREATOR_CODE
 assert.ok(
   typeof code === 'string' && code.length >= 8 && code.length <= 128 && code.trim() === code,
-  '请检查邀请码格式',
+  'Check the invitation code format',
 )
 const expected = new Map(Object.entries(JSON.parse(readFileSync('web-files.json', 'utf8'))))
 function verify(folder) {
@@ -23,16 +29,22 @@ function verify(folder) {
       continue
     }
     if (entry.name === '.DS_Store' && entry.isFile()) continue
-    assert.ok(entry.isFile() && expected.has(path), '发现未列入清单的文件，请移出部署目录后重试 ' + path)
+    assert.ok(
+      entry.isFile() && expected.has(path),
+      'Move this unlisted file outside the deployment directory and retry: ' + path,
+    )
     const data = readFileSync(path)
-    assert.ok(!data.includes(code) && !data.includes(secrets.OCERA_STORAGE_KEY), '请移除公开目录内的私密配置')
+    assert.ok(
+      !data.includes(code) && !data.includes(secrets.OCERA_STORAGE_KEY),
+      'Remove secrets from the public directory',
+    )
     assert.ok(
       createHash('sha256').update(data).digest('hex') === expected.get(path),
-      '网页文件有变动，请重新生成部署包 ' + path,
+      'Rebuild the deployment package. This asset has changed: ' + path,
     )
     expected.delete(path)
   }
 }
 verify('dist')
-assert.ok(!expected.size, '部署文件不完整')
-console.log('网页资源与密钥配置检查通过。')
+assert.ok(!expected.size, 'Missing deployment files')
+console.log('Web assets and secrets passed validation.')

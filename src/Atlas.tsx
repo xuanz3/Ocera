@@ -17,7 +17,8 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import { facts, ordered, quoteState, serial } from './story'
+import { chapterHeading } from './headings'
+import { facts, ordered, quoteState } from './story'
 import StoryReplay from './StoryReplay'
 import { canSeeEvent } from './perspective'
 import type { Project, Chapter, Person } from './types'
@@ -78,10 +79,7 @@ export default function Atlas({ p, at, mode, locate, edit, jump, library, initia
     counts.set(c.bookId, n)
     numbers.set(c.id, n)
   })
-  const title = (c: Chapter) =>
-    /^(第[^ ]{1,8}[章回节]|序$)/u.test(c.title)
-      ? c.title
-      : '第' + serial(numbers.get(c.id) ?? 1) + '章' + (c.title ? ' ' + c.title : '')
+  const title = (c: Chapter) => chapterHeading(c.title, numbers.get(c.id) ?? 1)
   const chapterSource = (id?: string, quote?: string) => {
     if (!id) return null
     const c = chapterById.get(id)
@@ -325,7 +323,7 @@ export default function Atlas({ p, at, mode, locate, edit, jump, library, initia
                   <div className="oa-date">
                     <strong>
                       {order === 'book' && source
-                        ? '第' + serial(numbers.get(source.id)!) + '章'
+                        ? chapterHeading('', numbers.get(source.id)!)
                         : e.time != null
                           ? '第 ' + e.time + ' 日'
                           : source?.time || (day != null ? '第 ' + day + ' 日' : '时间待定')}
