@@ -1,0 +1,57 @@
+{
+  "name": "ocera",
+  "private": true,
+  "version": "0.8.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node precache.mjs",
+    "start": "node serve.mjs --hub",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:layout": "node tests/layout.cjs",
+    "test:planet": "node tests/planet-input.cjs",
+    "test:space": "node tests/studio-space.cjs && node tests/locales.cjs",
+    "test:browser": "node --test tests/storage-browser.cjs && node tests/workflow.cjs && node tests/longform.cjs && node tests/recovery.cjs && node tests/transfer-browser.cjs",
+    "format": "prettier --write src tests *.mjs vite.config.ts *.cjs",
+    "test:motion": "node tests/motion.cjs",
+    "test:latency": "node tests/latency.cjs",
+    "test:studio": "node tests/studio.cjs && node tests/composition.cjs",
+    "test:connections": "node --test tests/sync-browser.cjs && node tests/stats-browser.cjs",
+    "test:repeat": "node tests/typing-speed.cjs",
+    "test:writing": "node --test tests/journal-browser.cjs && node tests/book-search-browser.cjs && node tests/workspace-browser.cjs && node tests/inline.cjs && node tests/brand.cjs",
+    "test:world": "node tests/profile-browser.cjs && node tests/perspective.cjs && node --test tests/replay-browser.cjs && node tests/world-browser.cjs",
+    "test:adaptation": "node tests/adaptation.cjs",
+    "render:brand": "node render-brand.cjs",
+    "typecheck": "tsc --noEmit",
+    "check:format": "prettier --check src tests *.mjs vite.config.ts *.cjs"
+  },
+  "dependencies": {
+    "lucide-react": "1.28.0",
+    "prosemirror-commands": "1.7.1",
+    "prosemirror-history": "1.5.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.11",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.42.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "playwright": "1.62.1",
+    "prettier": "3.5.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.6"
+  },
+  "description": "Local-first novel writing, worldbuilding and private manuscript sync.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuanz3/Ocera.git"
+  }
+}
