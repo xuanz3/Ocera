@@ -1,0 +1,40 @@
+.oc-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent, #166d63);
+  font-size: 12px;
+  padding: 5px;
+}
+.oc-sync-status.error {
+  color: #bf604a;
+}
+.oc-sync .actions {
+  flex-wrap: wrap;
+}
+.oc-sync textarea {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+.oc-sync-number {
+  display: block;
+  font-size: clamp(28px, 8vw, 42px);
+  line-height: 1.8;
+  letter-spacing: 0.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  background: #75b3aa20;
+  border-radius: 12px;
+}
+.oc-sync p,
+.oc-sync strong {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .oc-sync-status span {
+    display: none;
+  }
+}
