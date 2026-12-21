@@ -1,0 +1,42 @@
+# Local state and build products
+node_modules/
+dist/
+coverage/
+.vite/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+*.tsbuildinfo
+*.zip
+*.apk
+*.app/
+*.ipa
+
+# Authors' libraries, recovery data and signing material
+*.ocera
+*.sqlite*
+*.db
+*.db-*
+data/
+backups/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.p12
+*.jks
+*.mobileprovision
+*.har
+*.bak
+
+# Local QA notes and captures from previous releases
+/0.*.md
+/P0-*.md
+/动效与性能验证.md
+/docs/*
+!/docs/*.md
+/docs/平台与迁移.md
+!/docs/screenshots/
