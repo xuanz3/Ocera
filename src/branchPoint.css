@@ -1,0 +1,95 @@
+.oc-cut {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  min-width: 0;
+}
+.oc-cut .cut-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 12px;
+}
+.oc-cut .cut-row label {
+  min-width: 0;
+}
+.oc-cut blockquote,
+.cut-details,
+.cut-comparison {
+  margin: 0;
+  background: var(--panel);
+  padding: 12px 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.oc-cut blockquote {
+  font: 15px/1.8 var(--serif);
+  white-space: pre-wrap;
+}
+.oc-cut blockquote b {
+  display: inline-block;
+  font: 600 12px var(--sans);
+  margin-inline-start: 6px;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+.oc-cut summary,
+.cut-compare,
+.cut-comparison p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  flex-wrap: wrap;
+  min-height: 26px;
+}
+.oc-cut summary::-webkit-details-marker {
+  display: none;
+}
+.oc-cut details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.oc-cut summary span,
+.cut-compare,
+.cut-diff > div + div {
+  color: var(--accent);
+}
+.oc-cut summary span {
+  margin-inline-start: auto;
+}
+.cut-details,
+.cut-comparison {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.cut-comparison p {
+  cursor: auto;
+}
+.cut-diff {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+.cut-diff > div {
+  display: flex;
+  gap: 9px;
+}
+.cut-diff b {
+  flex-shrink: 0;
+}
+.cut-diff span {
+  white-space: pre-wrap;
+  max-height: 160px;
+  overflow: auto;
+}
+.cut-details p,
+.cut-warning {
+  color: var(--quiet-ink);
+}
+.oc-cut .actions {
+  align-items: center;
+}
