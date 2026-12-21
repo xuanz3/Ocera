@@ -1,0 +1,146 @@
+.oc-transfer {
+  display: grid;
+  gap: 14px;
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.oc-transfer p {
+  margin: 0;
+}
+.oc-transfer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 6px 0;
+}
+.oc-transfer button:hover {
+  color: var(--accent);
+}
+.oc-transfer button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.oc-transfer svg {
+  flex-shrink: 0;
+}
+.oc-transfer .ot-option {
+  justify-content: start;
+  gap: 14px;
+  text-align: left;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: 600;
+  font-size: 15px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.oc-transfer .ot-option:hover {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.ot-option span {
+  flex: 1;
+  min-width: 0;
+}
+.ot-option small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ot-option svg:first-child {
+  color: var(--accent);
+}
+.oc-transfer .ot-foot,
+.oc-transfer .ot-success {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.oc-transfer .ot-success {
+  color: var(--accent);
+  font-size: 16px;
+}
+.ot-code {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 0;
+}
+.ot-code div,
+.ot-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ot-code textarea {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  resize: none;
+  word-break: break-all;
+  background: var(--panel);
+}
+.ot-code textarea:read-only {
+  color: var(--muted);
+  background: var(--tint);
+}
+.ot-code button {
+  color: var(--accent);
+}
+.ot-code textarea:focus {
+  outline: 1px solid var(--accent);
+}
+.ot-actions {
+  gap: 12px;
+}
+.oc-transfer .ot-primary {
+  background: var(--action);
+  color: var(--on-action);
+  padding: 9px 16px;
+  border-radius: 8px;
+}
+.oc-transfer .ot-primary:hover {
+  color: var(--on-action);
+  filter: brightness(0.95);
+}
+.ot-number {
+  text-align: center;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.oc-transfer progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.ot-error {
+  color: #bb553a;
+}
