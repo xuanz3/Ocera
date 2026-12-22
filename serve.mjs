@@ -114,7 +114,7 @@ const server = createServer(async (req, res) => {
       return res.writeHead(400).end()
     }
     // Keep previously shared deep links on the same browser origin and library.
-    const entry = path === '/' || path === '/0.8.1.html'
+    const entry = path === '/' || path === '/0.8.1.html' || path === '/0.9.0.html'
     const file = await realpath(join(root, entry ? 'index.html' : path))
     const rel = relative(await realpath(root), file)
     if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) return res.writeHead(403).end()

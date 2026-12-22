@@ -1,5 +1,11 @@
 # Ocera changelog
 
+## 0.9.2 · A quieter workspace
+
+- The sample novel uses a typeset cover, character initials and location labels. Opening an older library or backup retires the five bundled illustrations and preserves custom media.
+- The web edition has a compact account form and a new download page with matching light and dark screenshots.
+- The standalone packages include the updated offline workspace. Use the same browser profile and site address to reopen existing web drafts.
+
 ## 0.9.0 · Accounts, sync and recovery
 
 This release supports individual writers and small invite-only groups. Keep the original browser profile and site address when upgrading an existing library.

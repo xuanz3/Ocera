@@ -4,6 +4,7 @@ import { backgroundSave, releaseWriter } from './backgroundSave'
 import { chapterWords, countEdit, isLoaded, rememberWords } from './chapterCount'
 import { uid, type Chapter, type Project } from './types'
 import { example } from './example'
+import { retireSampleMedia } from './projectMedia'
 import { withoutReveals } from './story'
 import { withEpisodes } from './storyboard'
 import { journalMark, markJournal, type JournalKey } from './storageJournal'
@@ -127,8 +128,14 @@ function committed(revision: number) {
   }
 }
 
+async function readLibrary(indexOnly = false) {
+  const library = await loadAll(indexOnly)
+  library.projects.forEach(retireSampleMedia)
+  return library
+}
+
 export async function init(): Promise<void> {
-  const db = await loadAll(true)
+  const db = await readLibrary(true)
   rev = db.rev
   if (!db.projects.length) {
     const demo = example()
@@ -238,6 +245,7 @@ function enqueue(next: Project, checkpoint?: string) {
 export const insert = track(async (p: Project) => {
   await flush()
   if (data.projects.some((t) => t.id === p.id)) throw Error('项目编号重复')
+  retireSampleMedia(p)
   committed(await backgroundSave(p, rev, undefined, true))
   const active = p.branch?.chapterId || p.chapters.find((ch) => !ch.deleted)?.id
   const references = quoted(p)
@@ -280,7 +288,7 @@ export async function emergencyBackup(id: string) {
 }
 
 export async function resolveConflict(confirmPartial?: (message: string) => boolean) {
-  const fresh = await loadAll()
+  const fresh = await readLibrary()
   if (!data.error.includes('窗口') || !queue.length) return
   const copies = new Map<string, Project>()
   for (const p of pendingProjects()) {
@@ -378,7 +386,7 @@ async function resume() {
   try {
     if (hintedRevision <= rev && (await readRevision()) <= rev) return
     if (!safe()) return
-    const db = await loadAll(true)
+    const db = await readLibrary(true)
     if (!safe() || db.rev <= rev) return
     const p = db.projects.find((item) => item.id === position.project)
     // Never redirect a reader if a different tab removed their book or chapter.
@@ -448,5 +456,6 @@ export function applyPeer(previous: Project, next: Project) {
     current(next.id) !== previous
   )
     throw Error('本机已有更改，已停止同步。两端各自保留原稿。')
+  retireSampleMedia(next)
   enqueue(next, '*')
 }

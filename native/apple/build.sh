@@ -28,7 +28,7 @@ for kind in macosx iphonesimulator iphoneos; do
 <plist version="1.0"><dict>
 <key>CFBundlePackageType</key><string>APPL</string><key>CFBundleName</key><string>Ocera</string>
 <key>CFBundleIdentifier</key><string>studio.ocera.writer</string><key>CFBundleExecutable</key><string>Ocera</string>
-<key>CFBundleShortVersionString</key><string>0.9.0</string><key>CFBundleVersion</key><string>10</string>
+<key>CFBundleShortVersionString</key><string>0.9.2</string><key>CFBundleVersion</key><string>12</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 $extra</dict></plist>
 PLIST

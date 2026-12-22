@@ -31,6 +31,9 @@ async function capture() {
     p.setDefaultTimeout(9000)
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
+    p.on('request', (request) => {
+      if (request.url().startsWith(home + 'images/')) errors.push('Unexpected sample artwork request')
+    })
     await p.route(home + 'fixture', (route) =>
       route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fixture</title>' }),
     )

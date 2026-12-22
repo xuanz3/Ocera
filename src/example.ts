@@ -9,7 +9,6 @@ export function example(): Project {
       name: '林雾',
       role: '主角',
       bio: '在旧书店修复古籍的年轻人。离开故乡七年，因一封没有寄件人的信再度踏上雾港。',
-      avatar: '/images/lin.webp',
       aliases: '小雾',
       profile: [
         { group: '剧情与创作', label: '短期目标', value: '趁退潮赶到旧码头，找找父亲提过的石阶。' },
@@ -26,7 +25,6 @@ export function example(): Project {
       name: '沈屿',
       role: '守塔人',
       bio: '北岬最后一任守塔人。他总是随身带着一枚停在四点十七分的怀表。',
-      avatar: '/images/shen.webp',
       profile: [
         { group: '形象与声音', label: '习惯动作', value: '被问及旧事时，拇指会反复摩挲铜灯上的刻痕。' },
         { group: '武器与资产', label: '随身物品', value: '怀表停在四点十七分，他每晚仍给它上一次发条。' },
@@ -37,7 +35,6 @@ export function example(): Project {
       name: '许姨',
       role: '旅店老板',
       bio: '旧码头边的旅店主人，记得每个在雾港错过末班船的人。',
-      avatar: '/images/xu.webp',
     },
   ]
   const places = [
@@ -47,7 +44,6 @@ export function example(): Project {
       bio: '北岬的入口。入秋之后，末班渡轮在日落前离岸。',
       x: 31,
       y: 62,
-      image: '/images/harbor.webp',
     },
     {
       id: 'tower',
@@ -57,7 +53,6 @@ export function example(): Project {
       y: 61.9926,
       mapKind: '地标',
       heightM: 38,
-      image: '/images/lighthouse.webp',
     },
     {
       id: 'inn',
@@ -161,7 +156,6 @@ export function example(): Project {
     name: '雾港群岛',
     people,
     places,
-    cover: '/images/lighthouse.webp',
     chapters,
     modified: Date.now(),
     relations: [

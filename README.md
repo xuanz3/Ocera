@@ -7,7 +7,7 @@
 
 Ocera keeps your manuscript, characters, maps and timeline in one local library. Write offline, trace a detail back to the paragraph where it first appeared, or explore a different ending without changing the original story.
 
-[Download a release](https://github.com/xuanz3/Ocera/releases/latest) · [Run locally](#run-locally) · [Deploy on Cloudflare](https://github.com/xuanz3/Ocera/blob/cloudflare/docs/cloudflare.md) · [Data and privacy](SECURITY.md)
+[Open Ocera](https://ocera.xzcompany.workers.dev/) · [Get the app](https://ocera.xzcompany.workers.dev/download/) · [Releases](https://github.com/xuanz3/Ocera/releases/latest) · [Run locally](#run-locally) · [Deploy on Cloudflare](https://github.com/xuanz3/Ocera/blob/cloudflare/docs/cloudflare.md) · [Data and privacy](SECURITY.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/writing-dark.jpg">
@@ -31,7 +31,7 @@ Screenshots use a fictional English manuscript. The interface supports English, 
 
 ## Run locally
 
-Use **Node.js 24 or later**. To run the packaged web app, extract `Ocera-0.9.0-Web.zip` from [Releases](https://github.com/xuanz3/Ocera/releases/latest) and run `node serve.mjs --hub --open` in the folder containing `serve.mjs`.
+Use **Node.js 24 or later**. To run the packaged web app, extract `Ocera-0.9.2-Web.zip` from [Releases](https://github.com/xuanz3/Ocera/releases/latest) and run `node serve.mjs --hub --open` in the folder containing `serve.mjs`.
 
 To build from source, run these commands in the repository root.
 
@@ -65,4 +65,4 @@ The standalone apps in the current release store drafts locally. Synced projects
 
 The editor uses React and ProseMirror. [Client code](src) includes the writing workspace, world model, local storage and background workers. The [server](server) handles accounts, device sessions, project revisions and recovery. Run `npm run check` for formatting, type checks and automated tests.
 
-All rights reserved for Ocera source code, branding and sample artwork. Third-party components retain their respective licenses.
+All rights reserved for Ocera source code, branding and sample text. Third-party components retain their respective licenses.

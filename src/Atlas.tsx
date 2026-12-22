@@ -14,9 +14,9 @@ import {
   History,
   ChevronDown,
   Sparkle,
-  UserRound,
   UsersRound,
 } from 'lucide-react'
+import { Initial } from './Initial'
 import { chapterHeading } from './headings'
 import { facts, ordered, quoteState } from './story'
 import StoryReplay from './StoryReplay'
@@ -44,9 +44,10 @@ const categories = [
 ] as const
 
 function Portrait({ person }: { person: Person }) {
+  if (!person.avatar) return <Initial name={person.name} className="oa-portrait" />
   return (
     <span className="oa-portrait">
-      {person.avatar ? <img src={person.avatar} alt="" /> : Array.from(person.name.trim())[0] || <UserRound />}
+      <img src={person.avatar} alt="" />
     </span>
   )
 }

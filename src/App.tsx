@@ -1,3 +1,4 @@
+import { Initial } from './Initial'
 import { Brand } from './Brand'
 import { t as uiText } from './i18n'
 import { BoardLinks, type BoardTarget } from './BoardLinks'
@@ -741,9 +742,13 @@ export function App() {
           {drawer && <button className="scrim" aria-label="关闭侧栏" onClick={() => slide('')} />}
           <Drawer shown={showLeft} side="left" close={() => slide('')}>
             <div className="cover-wrap">
-              <button className="book-art" onClick={() => open('shelf')} title="切换作品或新建世界">
+              <button
+                className={p.cover ? 'book-art' : 'book-art typeset'}
+                onClick={() => open('shelf')}
+                title="切换作品或新建世界"
+              >
                 {p.cover && <img src={p.cover} alt="" />}
-                <span className="art-shade" />
+                {p.cover && <span className="art-shade" />}
                 <span className="book-caption">
                   <span>{p.branch ? 'IF · ' + p.branch.name : p.name}</span>
                   <strong>{book?.title || '我的书架'}</strong>
@@ -1165,7 +1170,7 @@ export function App() {
                             {h.avatar ? (
                               <img src={h.avatar} alt="" />
                             ) : (
-                              <span className="monogram">{Array.from(h.name)[0]}</span>
+                              <Initial className="monogram" name={h.name} />
                             )}
                             <span className="person-text">
                               <span className="person-head">
@@ -1195,9 +1200,13 @@ export function App() {
                     <section>
                       {sideHeading('所在地点', MapPin, '关联地点', () => open('location'))}
                       {place ? (
-                        <button className="location" onClick={() => action('place', place.id)}>
+                        <button
+                          className={place.image ? 'location' : 'location text-location'}
+                          onClick={() => action('place', place.id)}
+                        >
                           {place.image && <img src={place.image} alt="" />}
                           <span>
+                            {!place.image && <MapPin size={17} aria-hidden="true" />}
                             <b>{place.name}</b>
                             <ChevronRight size={16} />
                           </span>
