@@ -20,6 +20,9 @@ import catalog from '../download/catalog.json'
 import writing from '../docs/screenshots/writing.jpg'
 import planet from '../docs/screenshots/planet.jpg'
 import people from '../docs/screenshots/people.jpg'
+import writingDark from '../docs/screenshots/writing-dark.jpg'
+import planetDark from '../docs/screenshots/planet-dark.jpg'
+import peopleDark from '../docs/screenshots/people-dark.jpg'
 import './downloads.css'
 
 const path = '/downloads/' + catalog.version + '/'
@@ -49,6 +52,7 @@ function detect(): Platform | undefined {
   if (/Linux/i.test(ua) && !/CrOS/i.test(ua)) return 'linux'
 }
 const device = detect()
+const darkPreviews = [writingDark, planetDark, peopleDark]
 const previews = [
   ['写作台', writing, '在章节之间切换，边写边查阅人物与伏笔。'],
   ['世界地图', planet, '从大陆放大到街区，标记故事发生的地方。'],
@@ -230,7 +234,6 @@ function Downloads() {
             </div>
             <div className="icon-stage" aria-hidden="true">
               <div className="app-tile">
-                <span />
                 <img src="/mark.svg" width="320" height="320" alt="" />
               </div>
             </div>
@@ -320,7 +323,7 @@ function Downloads() {
               loading="lazy"
               width="1440"
               height="900"
-              src={previews[current][1]}
+              src={dark ? darkPreviews[current] : previews[current][1]}
               alt={t(previews[current][0])}
             />
           </div>

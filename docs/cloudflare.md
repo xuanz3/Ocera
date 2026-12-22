@@ -30,7 +30,7 @@ See [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [
 
 ## Verify the deployment
 
-Start with the Worker address shown in the dashboard.
+Start with the Worker address shown in the dashboard. If the editor loads but `/readyz` returns 503, check the two runtime secrets and the storage binding in the production Worker. Keep the existing storage key.
 
 | Path | Expected result |
 | --- | --- |
@@ -39,7 +39,7 @@ Start with the Worker address shown in the dashboard.
 | `/download/` | Select a build for the current platform and verify its SHA-256 digest. |
 | `/` | Open the editor. Sign in on another device using the same site and test sync with a fictional project. |
 
-The 0.9.1 web app distributes 0.9.0 local-only apps. See the [platform notes](../native/README.md) for signing limitations. For iPhone and iPad, open the web app in Safari and choose **Share → Add to Home Screen**.
+[Ocera on the web](https://ocera.xzcompany.workers.dev/) and its [download center](https://ocera.xzcompany.workers.dev/download/) ship with version 0.9.2. The standalone apps store projects locally. See the [platform notes](../native/README.md) for signing limitations. For iPhone and iPad, open the web app in Safari and choose **Share → Add to Home Screen**.
 
 Changing the site address creates a separate browser library. Export and import ordinary projects or transfer private projects directly between devices. Existing local accounts do not automatically move to the server. The running service can read synced projects.
 

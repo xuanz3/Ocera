@@ -30,6 +30,7 @@ function verify(directory, prefix) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const file = join(directory, entry.name)
     const url = prefix + encodeURIComponent(entry.name)
+    assert.ok(!url.startsWith('/images/'), 'Unexpected built-in sample artwork: ' + file)
     if (entry.isDirectory()) {
       verify(file, url + '/')
       continue

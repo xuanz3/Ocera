@@ -96,7 +96,7 @@ export function Account(props: Surface) {
   const [login, existing] = useState(!!token())
   const [visible, reveal] = useState(false)
   const [editing, edit] = useState(false)
-  const [rules, policy] = useState<Registration>()
+  const [rules, policy] = useState<Registration | null>()
   const [checking, check] = useState(!!token())
   const working = useRef(false)
   const session = useRef(0)
@@ -141,9 +141,20 @@ export function Account(props: Surface) {
   }
   useEffect(() => {
     if (native) return
-    void api('registration', {}, '')
-      .then(policy)
-      .catch(() => {})
+    let request = 0
+    function checkRegistration() {
+      const current = ++request
+      void api('registration', {}, '').then(
+        (rules) => {
+          if (current === request) policy(rules)
+        },
+        () => {
+          if (current === request) policy(null)
+        },
+      )
+    }
+    checkRegistration()
+    window.addEventListener('online', checkRegistration)
     if (token()) void run(readBoard)
     function changed(e: StorageEvent) {
       if (e.key !== 'ocera:hub-key' && e.key !== null) return
@@ -160,7 +171,11 @@ export function Account(props: Surface) {
           .finally(() => check(false))
     }
     window.addEventListener('storage', changed)
-    return () => window.removeEventListener('storage', changed)
+    return () => {
+      request++
+      window.removeEventListener('online', checkRegistration)
+      window.removeEventListener('storage', changed)
+    }
   }, [native])
   useEffect(() => {
     if (board && cloud.time) void readBoard().catch(() => {})
@@ -256,12 +271,6 @@ export function Account(props: Surface) {
     return (
       <div className="sp-panel account guest">
         <div className="account-welcome">
-          <div className="author-scene">
-            <div>
-              <h2>换台设备，接着写。</h2>
-              <p>选择要同步的作品。私密稿件始终留在本机。</p>
-            </div>
-          </div>
           <form
             className="join-form"
             key={String(login)}
@@ -271,7 +280,10 @@ export function Account(props: Surface) {
               void run(() => connect(data))
             }}
           >
-            <h2>Ocera 账号</h2>
+            <header className="join-heading">
+              <h2>Ocera 账号</h2>
+              <p>选择要同步的作品。私密稿件始终留在本机。</p>
+            </header>
             <div className="join-switch">
               {[false, true].map((v) => (
                 <button
@@ -325,7 +337,7 @@ export function Account(props: Surface) {
                     autoComplete="off"
                     maxLength={128}
                     required={rules?.required}
-                    placeholder={rules?.required ? '输入邀请码' : '选填'}
+                    placeholder={rules?.required === false ? '选填' : '输入邀请码'}
                   />
                   {rules?.rewards && (
                     <small className="invitation-hint">
@@ -341,6 +353,7 @@ export function Account(props: Surface) {
               <input name="label" maxLength={64} defaultValue={deviceName()} autoComplete="off" />
             </label>
             {alert}
+            {!alert && !login && rules === null && <small role="status">{t('账号服务暂不可用')}</small>}
             <button className="primary" disabled={busy}>
               {login ? '登录' : '生成登录密钥'} <ArrowRight size={16} />
             </button>

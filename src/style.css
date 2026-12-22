@@ -380,8 +380,31 @@ hr {
   position: relative;
   border-radius: 10px;
   overflow: hidden;
-  background: linear-gradient(140deg, #375e5e, #80a99e);
+  background: #14564f;
   color: #fff;
+}
+.book-art.typeset {
+  box-shadow: none;
+}
+.book-art.typeset::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 10px;
+  border-inline-start: 1px solid #ffffff45;
+}
+.book-art.typeset .book-caption {
+  inset: 0 34px 0 24px;
+  justify-content: center;
+  gap: 5px;
+  text-shadow: none;
+}
+.book-art.typeset .book-caption > span {
+  color: #c6ece3;
+  opacity: 1;
+}
+.book-art.typeset > svg {
+  top: 50%;
+  transform: translateY(-50%);
 }
 .book-art > img,
 .art-shade {
@@ -772,6 +795,29 @@ hr {
   font: 600 20px var(--serif);
   color: var(--accent);
 }
+.name-initial[data-ink='1'] {
+  --initial: #8b5745;
+}
+.name-initial[data-ink='2'] {
+  --initial: #435d87;
+}
+.name-initial[data-ink='3'] {
+  --initial: #745482;
+}
+:root[data-theme='dark'] .name-initial[data-ink='1'] {
+  --initial: #f2b796;
+}
+:root[data-theme='dark'] .name-initial[data-ink='2'] {
+  --initial: #acccfc;
+}
+:root[data-theme='dark'] .name-initial[data-ink='3'] {
+  --initial: #dab9ed;
+}
+.app .name-initial {
+  color: var(--initial, var(--accent));
+  background: color-mix(in srgb, currentColor 13%, var(--raised));
+  box-shadow: none;
+}
 .person-text {
   flex: 1;
   min-width: 0;
@@ -821,6 +867,19 @@ hr {
   justify-content: space-between;
   padding-top: 10px;
   font-size: 14px;
+}
+.location.text-location span {
+  padding: 12px;
+  background: var(--well);
+  border-radius: 10px;
+  gap: 10px;
+}
+.location.text-location b {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.location.text-location svg:first-child {
+  color: var(--accent);
 }
 .location b {
   font-weight: 500;

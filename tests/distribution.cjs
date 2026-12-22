@@ -49,6 +49,21 @@ async function check(engine) {
   )
   const errors = []
   try {
+    // Intercept the first registration check before the offline shell takes control.
+    const guest = await browser.newPage({ serviceWorkers: 'block' })
+    guest.setDefaultTimeout(10000)
+    const endpoint = home + '/api/ocera'
+    await guest.route(endpoint, (route) => route.fulfill({ status: 503, json: { code: 'unavailable' } }))
+    await guest.goto(home + '/#/account/cloud')
+    const notice = guest.locator('.join-form [role=status]')
+    await notice.waitFor()
+    assert.equal(await guest.locator('.join-form [name=invite]').getAttribute('placeholder'), '输入邀请码')
+    await guest.unroute(endpoint)
+    await guest.evaluate(() => window.dispatchEvent(new Event('online')))
+    await guest.locator('.invitation-hint').waitFor()
+    assert.equal(await notice.count(), 0)
+    await guest.close()
+
     const p = await browser.newPage({ viewport: { width: 1366, height: 850 }, reducedMotion: 'reduce' })
     p.on('pageerror', (e) => errors.push(e.message))
     p.setDefaultTimeout(12000)
@@ -57,6 +72,8 @@ async function check(engine) {
     const resize = async (width) => p.setViewportSize({ width, height: 840 })
     const app = home + '/#/account/cloud'
     await p.goto(home + '/download/')
+    // Let WebKit finish the first round of availability checks before reloading.
+    await q('[data-platform=linux] a[download]').waitFor()
     for (const lang of ['en', 'ja', 'ko', 'zh-TW', 'zh-CN']) {
       await p.evaluate((code) => localStorage.setItem('ocera:locale', code), lang)
       await p.goto(home + '/download/')
@@ -68,7 +85,12 @@ async function check(engine) {
         await fits(p, lang + ' downloads ' + width)
       }
       if (lang === 'zh-CN') {
+        const preview = await q('.screen img').getAttribute('src')
         await q('button.theme').click()
+        await p.waitForFunction(
+          (before) => document.querySelector('.screen img')?.getAttribute('src') !== before,
+          preview,
+        )
         const [saved] = await Promise.all([
           p.waitForEvent('download'),
           q('[data-platform=mac] a[download]').click(),
@@ -84,6 +106,8 @@ async function check(engine) {
       await p.goto(app)
       await q('.join-form').waitFor()
       await fits(p, lang + ' signup')
+      assert.equal(await q('.account-welcome img').count(), 0)
+      assert.equal(await q('.account-welcome > .join-form').count(), 1)
     }
     await resize(1366)
     await q('.join-form [name=name]').fill('北岸')

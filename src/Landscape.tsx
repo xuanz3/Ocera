@@ -1,3 +1,4 @@
+import { nameInitial } from './Initial'
 import { useState, useRef, type PointerEvent } from 'react'
 import { Maximize2, Minus, Plus, ArrowUpRight } from 'lucide-react'
 import { ordered } from './story'
@@ -202,7 +203,7 @@ export function Landscape({ p, at, atlas, update, jump, edit }: Surface) {
                       clipPath={'url(#oc-face' + i + ')'}
                     />
                   ) : (
-                    <text y="6">{n.name.slice(0, 1)}</text>
+                    <text y="6">{nameInitial(n.name)}</text>
                   )}
                   <text y="60">{n.name.slice(0, 10)}</text>
                 </g>

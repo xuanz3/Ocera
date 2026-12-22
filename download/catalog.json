@@ -1,35 +1,35 @@
 {
-  "version": "0.9.0",
+  "version": "0.9.2",
   "files": {
     "mac": {
       "name": "Ocera-macOS-universal.zip",
-      "bytes": 1437364,
-      "sha256": "edbf5948c0471124f9f75931e49bd183cf40edd2691f9fa41ed3085a0bb7bf85"
+      "bytes": 813472,
+      "sha256": "c9bf366ad75ff80aea3993f0735336894a52bb073efebcd3a31717df79f633c4"
     },
     "windows": {
       "name": "Ocera-Windows.zip",
-      "bytes": 7771674,
-      "sha256": "e769e7916d3c2db2d791f26561e8db5516b97ccc496f3b67b392be226e80fbde"
+      "bytes": 6500835,
+      "sha256": "cf8ebee6e99fe8c28cd3077df3d6abc42cd8a59afff5c50488c1e7a2c31b2dbe"
     },
     "linux": {
       "name": "Ocera-Linux.zip",
-      "bytes": 7651688,
-      "sha256": "a7cb502cb81c3af67fe69c613394f2c440ffd76c23d8640efef336acb3192d98"
+      "bytes": 6382890,
+      "sha256": "7a8e068c615086d463c3f32d049d3be7a4b4b3fc7e785f024e27d20c2b5472f5"
     },
     "android": {
       "name": "Ocera-Android-test.apk",
-      "bytes": 1241286,
-      "sha256": "021c4490d440b0041daf23c4d59d640b7e452912e6f46ec1e90e918d9fcbf129"
+      "bytes": 622440,
+      "sha256": "ffd7f076800d441de30ead97f04ec1c331cafa7b69230a99b82af79991638005"
     },
     "simulator": {
       "name": "Ocera-iOS-simulator.zip",
-      "bytes": 1266500,
-      "sha256": "3b6dc4512a159f8245810aed3196d7f64ec481dd68f92011350cd6600a9bccd7"
+      "bytes": 642903,
+      "sha256": "eb6007fb28de1890d3d8db0a86bb0be06bda7cf28cd8355887317f0932a481bf"
     },
     "ios": {
       "name": "Ocera-iOS-unsigned.zip",
-      "bytes": 1261814,
-      "sha256": "f7e32e8e2b83e97adbb3e1110546dffd5830be3df37daa00120473ccce0f17be"
+      "bytes": 638626,
+      "sha256": "99d02a3649b906bb9989f8a2d8ec15c08a95023e85c2f84710d4519616f461ce"
     }
   }
 }

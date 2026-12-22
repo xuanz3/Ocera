@@ -57,44 +57,25 @@
   container-type: inline-size;
 }
 .app .sp-main .sp-panel.account.guest {
-  max-width: 890px;
-  margin-block: clamp(0px, calc(24vh - 145px), 90px) 0;
+  max-width: 476px;
+  margin-block: clamp(0px, calc(21vh - 146px), 80px) 0;
 }
 .account-welcome {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(350px, 1fr);
-  border-radius: 22px;
-  overflow: hidden;
+  border-radius: 18px;
   background: var(--raised);
   border: 1px solid var(--line);
-  box-shadow: 0 12px 46px #0f403509;
-}
-.author-scene {
-  display: flex;
-  align-items: end;
-  min-height: 100%;
-  background:
-    linear-gradient(to top, #062e32f5, #0d30357a 35%, transparent 65%),
-    url('/images/lighthouse.webp') 79% center / cover;
-  color: white;
-  padding: clamp(24px, 4cqw, 40px);
-}
-.account .author-scene h2 {
-  font: 600 clamp(23px, 3.5cqw, 32px) / 1.4 var(--serif);
-  text-wrap: balance;
-}
-.author-scene p {
-  color: #e4f3ef;
-  max-width: 34ch;
-  line-height: 1.8;
-  margin: 10px 0 2px;
-  font-size: 14px;
 }
 .account .join-form {
   min-width: 0;
-  padding: clamp(28px, 4.7cqw, 48px);
-  gap: 17px;
-  align-self: center;
+  padding: clamp(26px, 4cqw, 38px);
+  gap: 16px;
+}
+.account .join-heading p {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 .app .join-form h2,
 .app .author-heading h2,
@@ -399,21 +380,6 @@
   .app .sp-main .sp-panel.account.guest {
     max-width: 440px;
     margin-top: 0;
-  }
-  .account-welcome {
-    grid-template-columns: minmax(0, 1fr);
-    border-radius: 17px;
-  }
-  .author-scene {
-    min-height: 104px;
-    padding: 18px 22px;
-    background-position: 50% 48%;
-  }
-  .account .author-scene p {
-    display: none;
-  }
-  .account .author-scene h2 {
-    font-size: 21px;
   }
   .account .join-form {
     padding: clamp(16px, 5cqw, 26px);

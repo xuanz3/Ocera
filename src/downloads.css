@@ -8,7 +8,6 @@
   --on: #062e29;
   --tint: #163d39;
   --accent-line: #438678;
-  --veil: #09191b;
   --shadow: #01121366;
   color-scheme: dark;
   background: var(--bg);
@@ -34,7 +33,6 @@
   --on: white;
   --tint: #dbefea;
   --accent-line: #5e998f;
-  --veil: #f4f8f7;
   --shadow: #073e3312;
 }
 * {
@@ -219,37 +217,6 @@ footer a:hover,
 .btn:disabled {
   cursor: wait;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.hero:before,
-.hero:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.hero:before {
-  background: url('/images/harbor.webp') center center/cover no-repeat;
-  opacity: 0.42;
-  filter: saturate(0.73);
-}
-.hero:after {
-  background:
-    linear-gradient(0deg, var(--veil) 1%, transparent 34%),
-    linear-gradient(
-      90deg,
-      var(--veil) 1%,
-      color-mix(in srgb, var(--veil) 86%, transparent) 34%,
-      transparent 86%
-    ),
-    linear-gradient(180deg, color-mix(in srgb, var(--veil) 59%, transparent), transparent 45%);
-}
-[data-theme='light'] .hero:before {
-  opacity: 0.35;
-}
 .hero-layout {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -292,70 +259,19 @@ footer a:hover,
   position: relative;
   pointer-events: none;
 }
-.icon-stage:before {
-  content: '';
-  position: absolute;
-  inset: -25% -20%;
-  background: radial-gradient(ellipse at 50% 55%, #36d8aa4d, transparent 66%);
-  z-index: -1;
-}
 .app-tile {
-  position: relative;
-  width: clamp(260px, 24vw, 346px);
-  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border-radius: 24%;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 85% 7%, #a0f8de96, transparent 46%),
-    radial-gradient(ellipse at 12% 100%, #11c6b3, transparent 55%),
-    linear-gradient(136deg, #40cdb2 0%, #0b7b74 34%, #034849 76%, #0f8789 100%);
-  box-shadow:
-    inset 0 2px 4px #d7fff6da,
-    inset 2px 2px 16px #adfff77a,
-    inset 0 -4px 8px #072f3585,
-    0 3px 2px #002c2f78,
-    0 28px 56px -16px #032e318c,
-    0 5px 10px #092c3166;
-  animation: arrive 0.7s cubic-bezier(0.2, 0.72, 0.21, 1) both;
-}
-.app-tile:before,
-.app-tile:after,
-.app-tile span {
-  content: '';
-  position: absolute;
-  width: 146%;
-  height: 109%;
-  border-radius: 48%;
-  z-index: -1;
-}
-.app-tile:before {
-  top: -50%;
-  left: -39%;
-  transform: rotate(-26deg);
-  background: linear-gradient(193deg, #a2ffe7ad, #81ffda0a);
-  box-shadow: 0 1px 2px #adfff633;
-}
-.app-tile:after {
-  bottom: -68%;
-  left: 1%;
-  transform: rotate(-22deg);
-  background: linear-gradient(170deg, #80ffdf75, #0edbba00 30%);
-  border-top: 1px solid #86ffed85;
-}
-.app-tile span {
-  bottom: -74%;
-  left: -14%;
-  transform: rotate(-17deg);
-  background: linear-gradient(176deg, #0df8c56b, #15a99a12 25%);
+  width: clamp(242px, 22vw, 308px);
+  aspect-ratio: 1;
+  background: #116c60;
+  border-radius: 23%;
 }
 .app-tile img {
   display: block;
-  filter: brightness(0) invert(1) drop-shadow(0 2px 1px #00665985) drop-shadow(0 9px 16px #002f2d3d);
-  width: 75%;
+  width: 71%;
   height: auto;
+  filter: brightness(0) invert(1);
 }
 h2 {
   font-size: clamp(26px, 2.6vw, 40px);
@@ -643,17 +559,6 @@ footer a:first-child {
   }
   .app-tile {
     width: clamp(124px, 38vw, 170px);
-  }
-  .hero:after {
-    background: linear-gradient(
-      0deg,
-      var(--veil) 2%,
-      color-mix(in srgb, var(--veil) 75%, transparent) 46%,
-      transparent
-    );
-  }
-  .hero:before {
-    background-position: 40% top;
   }
   .platforms {
     padding: 40px 0 55px;
